@@ -1,0 +1,154 @@
+\begin{thebibliography}{}
+
+\bibitem[Bel{\'e}m et~al. 2026]{belem2026}
+Bel{\'e}m, L. B.~C., Albuquerque, R., Peres, L.~F., et~al. (2026).
+\newblock Dry--hot compound events driving the 2024 {Pantanal} wildfires.
+\newblock {\em International Journal of Climatology}, 46(6):e70312.
+
+\bibitem[{Brasil} 2024]{brasil2024lei14944}
+{Brasil} (2024).
+\newblock {Lei n\textordmasculine{} 14.944, de 31 de julho de 2024. Institui a
+  Pol\'itica Nacional de Manejo Integrado do Fogo e altera as Leis
+  n\textordmasculine{}s 7.735, de 22 de fevereiro de 1989, 12.651, de 25 de
+  maio de 2012 (C\'odigo Florestal), e 9.605, de 12 de fevereiro de 1998 (Lei
+  dos Crimes Ambientais)}.
+\newblock Di\'ario Oficial da Uni\~ao.
+\newblock Publicado em 1 ago. 2024.
+
+\bibitem[Chen and Guestrin 2016]{chen2016xgboost}
+Chen, T. and Guestrin, C. (2016).
+\newblock Xgboost: A scalable tree boosting system.
+\newblock In {\em Proceedings of the 22nd ACM SIGKDD International Conference
+  on Knowledge Discovery and Data Mining}, KDD '16, page 785–794, New York,
+  NY, USA. Association for Computing Machinery.
+
+\bibitem[de~Pesquisas~Espaciais 2026]{dados_sentinel}
+de~Pesquisas~Espaciais, I.~N. (2026).
+\newblock Sentinel-2 - level-2a - cloud optimized geotiff.
+\newblock \url{https://data.inpe.br/stac/browser/collections/S2_L2A-1}.
+\newblock Acesso em: 28 out. 2026.
+
+\bibitem[{European Space Agency (ESA)} 2024]{esa2024copernicusdem}
+{European Space Agency (ESA)} (2024).
+\newblock {Copernicus Digital Elevation Model (DEM) -- Global 30m (GLO-30)}.
+\newblock Copernicus Programme, \url{https://doi.org/10.5270/ESA-c5d3d65}.
+
+\bibitem[Ferreira 2020]{ferreira2020}
+Ferreira, K. R. e.~a. (2020).
+\newblock Earth observation data cubes for {Brazil}: Requirements, methodology
+  and products.
+\newblock {\em Remote Sensing}, 12(24):4033.
+
+\bibitem[Hersbach et~al. 2020]{hersbach2020era5}
+Hersbach, H., Bell, B., Berrisford, P., Hirahara, S., Hor{\'a}nyi, A.,
+  Mu{\~n}oz-Sabater, J., et~al. (2020).
+\newblock The {ERA5} global reanalysis.
+\newblock {\em Quarterly Journal of the Royal Meteorological Society},
+  146(730):1999--2049.
+
+\bibitem[{INPE} 2026a]{inpe2026ciman}
+{INPE} (2026a).
+\newblock {CIMAN -- Centro Integrado Multiag\^encias de Coordena\c{c}\~ao
+  Operacional Nacional: Programa Queimadas}.
+\newblock Dispon\'ivel em: \url{https://data.inpe.br/queimadas/ciman/}.
+\newblock Acesso em: 28 nov. 2026.
+
+\bibitem[{INPE} 2026b]{inpe_queimadas}
+{INPE} (2026b).
+\newblock Programa queimadas: focos de calor mensais do {Brasil}.
+\newblock
+  \url{https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/mensal/Brasil/}.
+\newblock Acesso em: 28 out. 2026.
+
+\bibitem[Juvanhol et~al. 2023]{juvanhol2023use}
+Juvanhol, R.~S., Fiedler, N.~C., Santos, A. R.~d., et~al. (2023).
+\newblock {Use of machine learning as a tool for determining fire management
+  units in the Brazilian Atlantic Forest}.
+\newblock {\em Anais da Academia Brasileira de Ci\^encias}, 95:e20201039.
+
+\bibitem[Key and Benson 2006]{key2006}
+Key, C.~H. and Benson, N.~C. (2006).
+\newblock Landscape assessment ({LA}): sampling and analysis methods.
+\newblock In Lutes, D.~C. et~al., editors, {\em {FIREMON}: Fire Effects
+  Monitoring and Inventory System}, General Technical Report RMRS-GTR-164-CD,
+  pages LA--1--LA--55. USDA Forest Service, Rocky Mountain Research Station,
+  Fort Collins, CO.
+
+\bibitem[Koutsias and Karteris 2000]{koutsias2000}
+Koutsias, N. and Karteris, M. (2000).
+\newblock Burned area mapping using logistic regression modeling of a single
+  post-fire {Landsat-5 Thematic Mapper} image.
+\newblock {\em International Journal of Remote Sensing}, 21(4):673--687.
+
+\bibitem[Lucas 2024]{lucas2024utilizacao}
+Lucas, L. N.~d. (2024).
+\newblock {Utiliza\c{c}\~ao de machine learning para identifica\c{c}\~ao de
+  focos de queimadas por imagens}.
+\newblock {\em Revista Contempor\^anea}, 4(12):e6931.
+
+\bibitem[Lundberg and Lee 2017]{lundberg2017shap}
+Lundberg, S.~M. and Lee, S.-I. (2017).
+\newblock A unified approach to interpreting model predictions.
+\newblock In {\em Proceedings of the 31st International Conference on Neural
+  Information Processing Systems}, NIPS'17, page 4768–4777, Red Hook, NY,
+  USA. Curran Associates Inc.
+
+\bibitem[Mu{\~n}oz-Sabater et~al. 2021]{munozsabater2021era5land}
+Mu{\~n}oz-Sabater, J., Dutra, E., Agust{\'i}-Panareda, A., Albergel, C.,
+  Arduini, G., Balsamo, G., et~al. (2021).
+\newblock {ERA5-Land}: a state-of-the-art global reanalysis dataset for land
+  applications.
+\newblock {\em Earth System Science Data}, 13(9):4349--4383.
+
+\bibitem[Oliveira et~al. 2022]{Oliveira2022}
+Oliveira, U., Soares-Filho, B., Bustamante, M., Gomes, L., Ometto, J.~P., and
+  Rajão, R. (2022).
+\newblock Determinants of fire impact in the brazilian biomes.
+\newblock {\em Frontiers in Forests and Global Change}, Volume 5 - 2022.
+
+\bibitem[Pivello et~al. 2021]{PIVELLO2021233}
+Pivello, V.~R., Vieira, I., Christianini, A.~V., Ribeiro, D.~B., {da Silva
+  Menezes}, L., Berlinck, C.~N., Melo, F.~P., Marengo, J.~A., Tornquist, C.~G.,
+  Tomas, W.~M., and Overbeck, G.~E. (2021).
+\newblock Understanding brazil’s catastrophic fires: Causes, consequences and
+  policy needed to prevent future tragedies.
+\newblock {\em Perspectives in Ecology and Conservation}, 19(3):233--255.
+
+\bibitem[Ribeiro and Pereira 2023]{RIBEIRO2023271}
+Ribeiro, D. and Pereira, A.~M. (2023).
+\newblock Solving the problem of wildfires in the pantanal wetlands.
+\newblock {\em Perspectives in Ecology and Conservation}, 21(4):271--273.
+
+\bibitem[Rouse et~al. 1974]{rouse1974}
+Rouse, J.~W., Haas, R.~H., Schell, J.~A., and Deering, D.~W. (1974).
+\newblock Monitoring vegetation systems in the {Great Plains} with {ERTS}.
+\newblock In {\em Third Earth Resources Technology Satellite-1 Symposium},
+  volume~1 of {\em NASA SP-351}, pages 309--317, Washington, DC. NASA.
+
+\bibitem[Turibio et~al. 2026]{turibio2026incendios}
+Turibio, W.~G., Santos, A. S. B.~d., {Rocha Neto}, D. A.~O., and Nunes, E.
+  P.~O. (2026).
+\newblock {Inc\^endios florestais no Brasil: uma an\'alise dos fatores
+  contribuintes e seus impactos sociais, econ\^omicos e financeiros}.
+\newblock {\em Humanidades \& Inova\c{c}\~ao}, 13(1).
+
+\bibitem[Van~Rossum and Drake 2009]{2009python3}
+Van~Rossum, G. and Drake, F.~L. (2009).
+\newblock {\em Python 3 Reference Manual}.
+\newblock CreateSpace, Scotts Valley, CA.
+
+\bibitem[Vasconcelos et~al. 2024]{land13101696}
+Vasconcelos, R.~N., Franca~Rocha, W. J.~S., Costa, D.~P., Duverger, S.~G.,
+  Santana, M. M. M.~d., Cambui, E. C.~B., Ferreira-Ferreira, J., Oliveira, M.,
+  Barbosa, L. d.~S., and Cordeiro, C.~L. (2024).
+\newblock Fire detection with deep learning: A comprehensive review.
+\newblock {\em Land}, 13(10).
+
+\bibitem[Wang et~al. 2025]{WANG20253701}
+Wang, H., Geng, H., Yuan, J., Zhang, W., Sheng, H., Wang, Q., and Li, X.
+  (2025).
+\newblock Xgboost-based active learning for wildfire risk prediction.
+\newblock {\em CMES - Computer Modeling in Engineering and Sciences},
+  145(3):3701--3721.
+
+\end{thebibliography}

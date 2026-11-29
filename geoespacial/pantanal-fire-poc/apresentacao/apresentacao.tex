@@ -1,0 +1,537 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% Tema moderno minimalista Metropolis
+\usetheme[progressbar=frametitle, numbering=fraction, block=fill]{metropolis}
+
+% Codificação e tipografia limpa compatível com pdflatex
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+
+% Pacotes de layout, tabelas, gráficos e caixas
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{amsmath}
+\usepackage{colortbl}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+\usepackage[most]{tcolorbox}
+
+% Caminho das figuras do projeto
+\graphicspath{{../outputs/figures/}}
+
+% ============================================================
+% PALETA DE CORES: AZUL-INPE + LARANJA-FOGO
+% ============================================================
+\definecolor{InpeNavy}{HTML}{16324F}
+\definecolor{InpeBlue}{HTML}{235789}
+\definecolor{FireOrange}{HTML}{D9531E}
+\definecolor{FireDark}{HTML}{9C2B08}
+\definecolor{SoftBg}{HTML}{FAFAFC}
+\definecolor{CardGray}{HTML}{EEF2F6}
+\definecolor{WarmBg}{HTML}{FDF2EC}
+\definecolor{RowHighlight}{HTML}{FCE8DC}
+\definecolor{TextDark}{HTML}{1E293B}
+\definecolor{MutedGray}{HTML}{5A6772}
+
+\setbeamercolor{normal text}{fg=TextDark, bg=SoftBg}
+\setbeamercolor{alerted text}{fg=FireOrange}
+\setbeamercolor{example text}{fg=InpeBlue}
+\setbeamercolor{frametitle}{bg=InpeNavy, fg=white}
+\setbeamercolor{title separator}{fg=FireOrange}
+\setbeamercolor{progress bar}{fg=FireOrange, bg=InpeNavy!25}
+\setbeamercolor{palette primary}{bg=InpeNavy, fg=white}
+\setbeamercolor{block title}{bg=InpeNavy!12, fg=InpeNavy}
+\setbeamercolor{block body}{bg=CardGray!65, fg=TextDark}
+\setbeamercolor{block title alerted}{bg=FireOrange!15, fg=FireDark}
+\setbeamercolor{block body alerted}{bg=WarmBg, fg=TextDark}
+
+% Ajustes finos de tipografia e listas
+\setbeamertemplate{itemize item}{\color{FireOrange}$\blacktriangleright$}
+\setbeamertemplate{itemize subitem}{\color{InpeBlue}$\bullet$}
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamerfont{title}{size=\LARGE, series=\bfseries}
+\setbeamerfont{subtitle}{size=\normalsize}
+\setbeamerfont{footline}{size=\scriptsize}
+\setlength{\leftmargini}{1.2em}
+
+% Cartão KPI limpo (título dentro da caixa, abaixo da barra colorida superior)
+\newtcolorbox{kpicard}[2][FireOrange]{
+  enhanced,
+  colback=white,
+  colframe=#1!30,
+  borderline north={2.5pt}{0pt}{#1},
+  arc=2.5pt,
+  boxrule=0.5pt,
+  left=5pt, right=5pt, top=5pt, bottom=5pt,
+  halign=center,
+  valign=center,
+  fontupper=\scriptsize,
+  before upper={\begin{center}\vspace{-2pt}{\bfseries\normalsize\color{#1}#2}\\[2pt]\end{center}\vspace{-6pt}}
+}
+
+% Cartão de conteúdo com barra lateral e título alinhado à esquerda
+\newtcolorbox{infocard}[2][InpeNavy]{
+  enhanced,
+  colback=white,
+  colframe=#1!28,
+  borderline west={3pt}{0pt}{#1},
+  arc=2.5pt,
+  boxrule=0.5pt,
+  left=6pt, right=6pt, top=4pt, bottom=4pt,
+  toptitle=2.5pt, bottomtitle=2.5pt,
+  title={#2},
+  coltitle=#1,
+  colbacktitle=#1!8,
+  halign title=flush left,
+  fonttitle=\bfseries\footnotesize,
+  fontupper=\footnotesize
+}
+
+% Variante compacta para slides com 4 cartões ou figura + texto
+\newtcolorbox{compactcard}[2][InpeNavy]{
+  enhanced,
+  colback=white,
+  colframe=#1!28,
+  borderline west={2.8pt}{0pt}{#1},
+  arc=2pt,
+  boxrule=0.5pt,
+  left=5pt, right=5pt, top=3pt, bottom=3pt,
+  toptitle=2pt, bottomtitle=2pt,
+  title={#2},
+  coltitle=#1,
+  colbacktitle=#1!8,
+  halign title=flush left,
+  fonttitle=\bfseries\scriptsize,
+  fontupper=\scriptsize
+}
+
+% Metadados da apresentação
+\title{Previsão de Incêndios e Explicabilidade de Variáveis}
+\subtitle{Um Estudo de Caso no Pantanal Brasileiro em Agosto de 2024}
+\author{William Max dos S S Silva}
+\institute{Instituto Nacional de Pesquisas Espaciais (INPE) \\ \small Ciências de Dados Geoespaciais -- PPGCAP \quad $|$ \quad \texttt{william.silva@inpe.br}}
+\date{2026}
+
+\begin{document}
+
+% ============================================================
+% FRAME 1: CAPA
+% ============================================================
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% ============================================================
+% FRAME 2: MOTIVAÇÃO E PROBLEMA
+% ============================================================
+\begin{frame}{Motivação e Problema de Pesquisa}
+  \begin{columns}[T, totalwidth=\textwidth]
+    \begin{column}{0.54\textwidth}
+      \textbf{\color{InpeNavy}Contexto Brasileiro e Lacuna}
+      \vspace{0.3em}
+      \small
+      \begin{itemize}\setlength{\itemsep}{5pt}
+        \item \textbf{PNMIF (Lei nº 14.944/2024):} consolida o Manejo Integrado do Fogo e preconiza investimento em ciência e tecnologia.
+        \item \textbf{Impactos severos:} perdas de fauna e flora, emissões e agravamento de doenças respiratórias.
+        \item \textbf{Limitação operacional:} estruturas como o \textbf{CIMAN/INPE} são vitais, mas o combate ainda é predominantemente \alert{reativo} (pós-detecção).
+        \item \textbf{Literatura de ML:} avanços em área queimada e detecção, mas ainda há demanda por \textbf{previsão diária ($24\,\text{h}$) multiescala} sem vazamento e com \textbf{explicabilidade física}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \begin{infocard}[FireOrange]{Objetivo deste Trabalho}
+        Propor um estudo de caso exploratório com \textbf{XGBoost} para prever a ocorrência diária de focos de calor ($24\,\text{h}$ de antecedência) no \textbf{Pantanal} em \textbf{agosto de 2024} -- período de seca e calor extremos.
+      \end{infocard}
+      \vspace{0.45em}
+      \begin{infocard}[InpeNavy]{Pergunta Norteadora}
+        \textit{Quais grupos de variáveis geoespaciais (histórico/vizinhança, índices espectrais, clima e relevo) mais contribuem para prever o fogo e refletem sua dinâmica física?}
+      \end{infocard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% FRAME 3: ÁREA DE ESTUDO E GRADE 2x2 KM
+% ============================================================
+\begin{frame}{Área de Estudo e Discretização Espacial ($2 \times 2\,\text{km}$)}
+  \centering
+  \includegraphics[width=0.93\textwidth, height=0.55\textheight, keepaspectratio]{00_area_estudo_grade_2km.png}
+  \vspace{0.25em}
+  \begin{columns}[T, totalwidth=\textwidth]
+    \begin{column}{0.32\textwidth}
+      \begin{kpicard}[InpeNavy]{39.308 células}
+        Grade regular $2 \times 2\,\text{km}$ em \texttt{EPSG:5880} (recorte IBGE).
+      \end{kpicard}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{kpicard}[FireOrange]{1.218.548 amostras}
+        31 dias de ago/2024; \textbf{9.210} células-dia com fogo ($0{,}756\%$).
+      \end{kpicard}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{kpicard}[InpeBlue]{$2\,\text{km}$ vs. $1\,\text{km}$}
+        $\sim 4\times$ menos amostras e evita prevalência diária de $\sim 0{,}42\%$.
+      \end{kpicard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% FRAME 4: EMBASAMENTO GEOESTATÍSTICO
+% ============================================================
+\begin{frame}{Análise Geoestatística: Escala e Dependência Espacial}
+  \centering
+  \includegraphics[width=0.92\textwidth, height=0.47\textheight, keepaspectratio]{04_semivariograma.png}
+  \vspace{0.25em}
+  \begin{columns}[T, totalwidth=\textwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{compactcard}[InpeNavy]{Semivariograma Experimental}
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item Baixo efeito pepita em $2\,\text{km}$: \textbf{$16{,}6\%$ do patamar} (vs. $14{,}8\%$ em $1\,\text{km}$) $\rightarrow$ mínima perda estrutural.
+          \item Dependência espacial expressiva até $\sim 12\,\text{km}$.
+        \end{itemize}
+      \end{compactcard}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{compactcard}[FireOrange]{Índice $I$ de Moran Global ($3 \times 3$)}
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item Forte autocorrelação: \textbf{$I = 0{,}825$} ($p = 0{,}005$).
+          \item \textbf{$96{,}7\%$} das células queimadas em agrupamentos contíguos (\textit{High-High}) $\rightarrow$ fundamenta janelas $3\times 3$, $5\times 5$ e $9\times 9$.
+        \end{itemize}
+      \end{compactcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% FRAME 5: FONTES DE DADOS MULTIESCALA
+% ============================================================
+\begin{frame}{Fontes de Dados e Integração Multiescala}
+  \footnotesize
+  Quatro fontes harmonizadas para a grade de \textbf{$2\,\text{km} \times 2\,\text{km}$ (\texttt{EPSG:5880})}, com janela prévia em julho para cálculo de defasagens sem perda no início de agosto:
+  \vspace{0.4em}
+  \centering
+  \renewcommand{\arraystretch}{1.24}
+  \begin{tabular}{p{2.2cm} p{3.4cm} c p{5.1cm}}
+    \toprule
+    \textbf{Bloco} & \textbf{Fonte} & \textbf{Res. Nativa} & \textbf{Cobertura e Pré-processamento} \\
+    \midrule
+    \textbf{\color{FireDark}A -- Focos} & BDQueimadas / INPE (MODIS + VIIRS, 8 sat.) & $375\,\text{m}$--$1\,\text{km}$ & 20/07--31/08; removidos 195 registros $\text{FRP}\le 0$; retidos \textbf{133.523 focos} ($95{,}8\%$) no bioma. \\
+    \rowcolor{CardGray!50}
+    \textbf{\color{InpeNavy}B -- Espectral} & Brazil Data Cube STAC (Sentinel-2 \texttt{S2\_L2A-1}) & $10$--$20\,\text{m}$ & 01/07--31/08; \textbf{439 cenas} ($<30\%$ nuvens); reamostragem média; máscara SCL preservando água (\texttt{SCL}=6). \\
+    \textbf{\color{InpeBlue}C1 -- Clima} & Reanálise ERA5 / ERA5-Land (ECMWF/Copernicus) & $\sim 11$--$25\,\text{km}$ & 25/07--31/08; malha regular ($50\,\text{km}$, $\sim 60$ pontos) associada via vizinho mais próximo. \\
+    \rowcolor{CardGray!50}
+    \textbf{\color{InpeBlue}C2 -- Relevo} & Copernicus DEM GLO-30 (ESA / Copernicus) & $30\,\text{m}$ & Elevação média agregada para $2\,\text{km}$ e declividade via gradiente espacial em \texttt{EPSG:5880}. \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% ============================================================
+% FRAME 6: ENGENHARIA DE ATRIBUTOS (31 FEATURES)
+% ============================================================
+\begin{frame}{Engenharia de Atributos (31 Variáveis) e Anti-\textit{Data Leakage}}
+  \begin{tcolorbox}[colback=WarmBg, colframe=FireOrange, boxrule=0.6pt, arc=2pt, left=7pt, right=7pt, top=3pt, bottom=3pt, fontupper=\scriptsize]
+    \textbf{\color{FireDark}Regra anti-vazamento:} alvo binário $y_{c,t} \in \{0,1\}$ previsto usando \textbf{exclusivamente informações até $t-1$} (passagens Sentinel-2 com $t_{k-1} < t_k < t$), sem índices espaciais (\texttt{idCol}, \texttt{idRow}) para evitar memorização geográfica.
+  \end{tcolorbox}
+  \vspace{0.15em}
+  \begin{columns}[T, totalwidth=\textwidth]
+    \begin{column}{0.485\textwidth}
+      \begin{compactcard}[FireOrange]{Bloco A -- Histórico Temporal (11)}
+        \begin{itemize}\setlength{\itemsep}{1.5pt}
+          \item Focos e indicador binário em $t-1$, somas 3d/7d, satélites distintos ($t-1$) e dias com fogo (7d).
+          \item \textbf{FRP (média, P90 e máx. em $t-1$ e 3d):} evita viés de soma entre passagens e sensores distintos.
+        \end{itemize}
+      \end{compactcard}
+      \vspace{0.22em}
+      \begin{compactcard}[InpeBlue]{Bloco B -- Índices Espectrais Sentinel-2 (5)}
+        \begin{itemize}\setlength{\itemsep}{1.5pt}
+          \item $\text{NDVI}(t_k)$, $\text{NBR}(t_k)$ e variações pré-evento $\Delta\text{NDVI}$, $\Delta\text{NBR}$ ($t_{k-1}<t_k<t$).
+          \item \textbf{Idade da imagem ($t - t_k$):} informa quão recente/confiável é a observação óptica.
+        \end{itemize}
+      \end{compactcard}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{compactcard}[FireDark]{Bloco A -- Vizinhança e Proximidade (6)}
+        \begin{itemize}\setlength{\itemsep}{1.5pt}
+          \item Convolução 2D (centro zerado) em janelas de Moore \textbf{$3\times 3$ ($\sim 2{,}8\,\text{km}$)}, \textbf{$5\times 5$ ($\sim 5{,}6\,\text{km}$)} e \textbf{$9\times 9$ ($\sim 11{,}3\,\text{km}$)}.
+          \item FRP médio dos vizinhos ativos ($3\times 3$), distância ao foco mais próximo em $t-1$ e dias sem chuva.
+        \end{itemize}
+      \end{compactcard}
+      \vspace{0.22em}
+      \begin{compactcard}[InpeNavy]{Bloco C -- Clima ERA5 (7) e Relevo DEM (2)}
+        \begin{itemize}\setlength{\itemsep}{1.5pt}
+          \item \textbf{Clima ($t-1$):} temp. média/máx., umidade mín., vento máx./direção, precipitação ($t-1$ e acum. 3d).
+          \item \textbf{Relevo estático:} elevação média (m) e declividade ($^\circ$).
+        \end{itemize}
+      \end{compactcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% FRAME 7: PROTOCOLO EXPERIMENTAL E MODELOS
+% ============================================================
+\begin{frame}{Protocolo Experimental, Modelos e Estudo de Ablação}
+  \centering
+  \begin{tikzpicture}[scale=0.96, every node/.style={transform shape}]
+    % Buffer
+    \fill[CardGray, rounded corners=2pt] (0,0) rectangle (2.1,0.92);
+    \draw[MutedGray, rounded corners=2pt, line width=0.6pt] (0,0) rectangle (2.1,0.92);
+    \node[font=\bfseries\scriptsize, text=MutedGray] at (1.05,0.66) {Buffer Julho};
+    \node[font=\tiny, text=MutedGray] at (1.05,0.38) {01--31/07};
+    \node[font=\tiny, text=MutedGray] at (1.05,0.16) {Lags e STAC};
+
+    % Treino
+    \fill[InpeNavy, rounded corners=2pt] (2.25,0) rectangle (7.25,0.92);
+    \node[font=\bfseries\scriptsize, text=white] at (4.75,0.66) {TREINO (01/08 -- 18/08)};
+    \node[font=\tiny, text=white!90] at (4.75,0.38) {707.544 amostras ($0{,}850\%$ positivas)};
+    \node[font=\tiny, text=white!80] at (4.75,0.16) {Ajuste de parâmetros e $w_+ = 116{,}6$};
+
+    % Validação
+    \fill[InpeBlue, rounded corners=2pt] (7.4,0) rectangle (10.2,0.92);
+    \node[font=\bfseries\scriptsize, text=white] at (8.8,0.66) {VAL. (19--22/08)};
+    \node[font=\tiny, text=white!90] at (8.8,0.38) {157.232 ($0{,}901\%$)};
+    \node[font=\tiny, text=white!80] at (8.8,0.16) {\textit{Early stop} + limiar $F_1$};
+
+    % Teste
+    \fill[FireOrange, rounded corners=2pt] (10.35,0) rectangle (14.2,0.92);
+    \node[font=\bfseries\scriptsize, text=white] at (12.275,0.66) {TESTE INTOCADO (23--31/08)};
+    \node[font=\tiny, text=white!95] at (12.275,0.38) {353.772 ($0{,}503\%$; 1.780 fogo)};
+    \node[font=\tiny, text=white!90] at (12.275,0.16) {Frente fria (25/08) + Pico (30/08)};
+  \end{tikzpicture}
+
+  \vspace{0.35em}
+  \begin{columns}[T, totalwidth=\textwidth]
+    \begin{column}{0.51\textwidth}
+      \begin{compactcard}[InpeNavy]{Modelos Avaliados}
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item \textbf{Baseline 0 -- Persistência:} prevê fogo em $t$ onde houve fogo em $t-1$.
+          \item \textbf{Baseline 1 -- Regressão Logística:} mediana + Z-score + peso balanceado (ajustado só no Treino).
+          \item \textbf{XGBoost (Principal):} método \texttt{hist}, \texttt{max\_depth=6}, \texttt{min\_child\_weight=10}, taxa $0{,}05$, subamostragem $80\%$, \textit{early stopping} (50 iter., PR-AUC) e \texttt{scale\_pos\_weight} $\approx 116{,}6$.
+        \end{itemize}
+      \end{compactcard}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{compactcard}[FireOrange]{Ablação (7 Cenários) e Avaliação}
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item \textbf{Progressão:} Persistência $\rightarrow$ LogReg $\rightarrow$ Bloco A $\rightarrow$ A+B $\rightarrow$ \textbf{Completo (A+B+C)}.
+          \item \textbf{Remoção direta:} \textit{sem FRP} (25 atrib.) e \textit{sem Viz/Dist} (26 atrib.).
+          \item \textbf{Métricas:} \textbf{PR-AUC} (principal), ROC-AUC, $F_1$, Lift, Verificação Espacial e SHAP (10 mil amostras: todos 1.780 positivos + 8.220 negativos).
+        \end{itemize}
+      \end{compactcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% FRAME 8: RESULTADOS - ESTUDO DE ABLAÇÃO (TABELA)
+% ============================================================
+\begin{frame}{Resultados: Estudo de Ablação (Teste 23--31/08/2024)}
+  \centering
+  \scriptsize
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabular}{lccccccc}
+    \toprule
+    \multirow{2}{*}{\textbf{Cenário / Modelo}} & \multirow{2}{*}{\textbf{Atrib.}} & \textbf{PR-AUC} & \textbf{PR-AUC} & \textbf{ROC-AUC} & \multirow{2}{*}{\textbf{Precision}} & \multirow{2}{*}{\textbf{Recall}} & \multirow{2}{*}{\textbf{F1}} \\
+                                               &                                  & \textbf{(Val.)} & \textbf{(Teste)} & \textbf{(Teste)} &                                     &                                  &                              \\
+    \midrule
+    Persistência (Baseline 0)                  & 1  & 0,3203 & 0,2077 & 0,7333 & 0,4366 & 0,4697 & 0,4525 \\
+    Regressão Logística (Baseline 1)           & 31 & 0,3989 & 0,2972 & 0,9466 & 0,3533 & 0,5000 & 0,4140 \\
+    XGBoost -- Bloco A                         & 17 & 0,5669 & 0,3996 & 0,9464 & 0,4226 & 0,4955 & 0,4562 \\
+    XGBoost -- Bloco A + B                     & 22 & 0,5850 & 0,4128 & 0,9514 & 0,4713 & 0,4657 & 0,4685 \\
+    \rowcolor{RowHighlight}
+    \textbf{XGBoost -- Completo (A + B + C)}   & \textbf{31} & \textbf{0,5887} & \textbf{0,4356} & \textbf{0,9648} & \textbf{0,4667} & \textbf{0,4685} & \textbf{0,4676} \\
+    XGBoost Completo \textit{sem FRP}          & 25 & 0,5875 & 0,4138 & 0,9603 & 0,4136 & 0,5084 & 0,4561 \\
+    XGBoost Completo \textit{sem Viz/Dist}     & 26 & 0,4996 & 0,3585 & 0,8791 & 0,5274 & 0,4112 & 0,4621 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.45em}
+  \begin{columns}[T, totalwidth=\textwidth]
+    \begin{column}{0.32\textwidth}
+      \begin{kpicard}[FireOrange]{$+109{,}7\%$ PR-AUC}
+        Ganho sobre Persistência ($+46{,}6\%$ sobre LogReg).
+      \end{kpicard}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{kpicard}[InpeNavy]{Lift de $93\times$}
+        Precisão $46{,}67\%$ sobre prevalência base de $0{,}503\%$.
+      \end{kpicard}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{kpicard}[InpeBlue]{Remoção Direta}
+        \textit{Sem Viz/Dist}: $-0{,}0771$; \textit{sem FRP}: $-0{,}0218$ (não redundante).
+      \end{kpicard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% FRAME 9: CURVAS DE APRENDIZADO
+% ============================================================
+\begin{frame}{Curvas de Aprendizado e Parada Antecipada}
+  \begin{columns}[c, totalwidth=\textwidth]
+    \begin{column}{0.66\textwidth}
+      \centering
+      \includegraphics[width=\textwidth, height=0.75\textheight, keepaspectratio]{19_curvas_treino_val_teste.png}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{infocard}[InpeNavy]{Comportamento do Treino}
+        \begin{itemize}\setlength{\itemsep}{5pt}
+          \item \textit{Early stopping} na Validação interrompe o modelo Completo na \textbf{árvore 111}.
+          \item Parada próxima ao \textbf{platô de generalização} do Teste, evitando sobreajuste severo.
+          \item Ganho monotônico claro ao adicionar Sentinel-2 (A+B) e Clima/DEM (A+B+C).
+        \end{itemize}
+      \end{infocard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% FRAME 10: CURVAS PR E ROC
+% ============================================================
+\begin{frame}{Curvas Precision-Recall e ROC na Ablação}
+  \centering
+  \includegraphics[width=0.95\textwidth, height=0.54\textheight, keepaspectratio]{20_ablacao_curvas_pr_roc.png}
+  \vspace{0.25em}
+  \begin{columns}[T, totalwidth=\textwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{compactcard}[InpeNavy]{Superioridade Global}
+        O \textbf{XGBoost Completo} domina toda a faixa da curva Precision-Recall ($\text{PR-AUC} = 0{,}436$ vs. piso aleatório $0{,}0050$) e atinge $\text{ROC-AUC} = 0{,}965$.
+      \end{compactcard}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{compactcard}[FireOrange]{Colapso \textit{sem Viz/Dist} após $\text{Recall} \approx 0{,}47$}
+        Até o ponto da Persistência ($\sim 0{,}47$), basta o histórico da própria célula; acima dele, prever \textbf{propagação para células novas} exige contexto espacial.
+      \end{compactcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% FRAME 11: EXPLICABILIDADE (SHAP)
+% ============================================================
+\begin{frame}{Explicabilidade das Variáveis (SHAP -- Teste)}
+  \begin{columns}[c, totalwidth=\textwidth]
+    \begin{column}{0.45\textwidth}
+      \centering
+      \includegraphics[width=\textwidth, height=0.77\textheight, keepaspectratio]{13_shap_beeswarm.png}
+    \end{column}
+    \begin{column}{0.53\textwidth}
+      \centering
+      \includegraphics[width=0.92\textwidth, height=0.28\textheight, keepaspectratio]{13b_shap_por_bloco.png}
+      \vspace{0.18em}
+      \begin{compactcard}[InpeNavy]{Coerência Física das Direções Aprendidas}
+        \begin{itemize}\setlength{\itemsep}{1.5pt}
+          \item \textbf{Espacial ($63{,}0\%$):} menor \texttt{dist\_foco\_t1\_km} e maior \texttt{viz\_fogo\_9x9} / \texttt{viz\_frp\_3x3} elevam o risco.
+          \item \textbf{Clima ($17{,}2\%$):} vento modula propagação; maiores \texttt{umidade} e \texttt{precip\_t1} suprimem frentes.
+          \item \textbf{Relevo ($10{,}6\%$):} menores elevações (\texttt{elevacao\_m}) favorecem ocorrência.
+          \item \textbf{Espectral ($9{,}2\%$):} suavizado pelo \textit{upscaling} $10\text{--}20\,\text{m}\to 2\,\text{km}$; baixo \texttt{nbr\_pre} reduz risco e \texttt{delta\_ndvi\_pre} negativo (ressecamento) eleva propensão.
+        \end{itemize}
+      \end{compactcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% FRAME 12: DIAGNÓSTICO ESPACIAL NO PICO (30/08)
+% ============================================================
+\begin{frame}{Diagnóstico Cartográfico no Pico de Incêndios (30/08/2024)}
+  \centering
+  \includegraphics[width=0.95\textwidth, height=0.63\textheight, keepaspectratio]{15b_mapa_sobreposto_prob_erros_30ago.png}
+  \vspace{0.2em}
+  \begin{tcolorbox}[colback=CardGray!70, colframe=InpeNavy!50, boxrule=0.6pt, arc=2.5pt, left=8pt, right=8pt, top=4pt, bottom=4pt, fontupper=\footnotesize]
+    \textbf{\color{InpeNavy}Padrão dos erros na escala de pixel:} a grande maioria dos \textbf{FP} e \textbf{FN} concentra-se \alert{imediatamente adjacente aos VP} e dentro das manchas de alta probabilidade prevista ($p \in [0{,}60;\, 0{,}94]$), refletindo pequenos deslocamentos diários das frentes de fogo.
+  \end{tcolorbox}
+\end{frame}
+
+% ============================================================
+% FRAME 13: VERIFICAÇÃO ESPACIAL OPERACIONAL
+% ============================================================
+\begin{frame}{Assertividade Operacional: Verificação Espacial por Vizinhança}
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.24}
+  \begin{tabular}{lccc}
+    \toprule
+    \multirow{2}{*}{\textbf{Tolerância Espacial}} & \textbf{Recall} & \textbf{Precision} & \multirow{2}{*}{\textbf{F1}} \\
+                                                  & \textbf{(Fogo Alertado)} & \textbf{(Alarmes Confirmados)} & \\
+    \midrule
+    Célula exata ($0\,\text{km}$ / $1\times 1$) & $46{,}9\%$ (834 / 1.780) & $46{,}7\%$ (834 / 1.787) & 0,4676 \\
+    \rowcolor{RowHighlight}
+    \textbf{$3\times 3$ ($\sim 2$--$2{,}8\,\text{km}$)} & \textbf{$67{,}1\%$} (1.194 / 1.780) & \textbf{$84{,}3\%$} (1.507 / 1.787) & \textbf{0,7472} \\
+    \rowcolor{CardGray!65}
+    \textbf{$5\times 5$ ($\sim 4$--$5{,}6\,\text{km}$)} & \textbf{$73{,}8\%$} (1.314 / 1.780) & \textbf{$91{,}7\%$} (1.638 / 1.787) & \textbf{0,8178} \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.55em}
+  \begin{columns}[T, totalwidth=\textwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{infocard}[FireOrange]{Salto Operacional ($3\times 3$)}
+        Flexibilizando apenas \textbf{1 célula vizinha} ($\sim 3\,\text{km}$), \textbf{$84{,}3\%$} dos alarmes confirmam incêndio real na mesma frente, alertando \textbf{$67{,}1\%$} das ocorrências do bioma.
+      \end{infocard}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{infocard}[InpeNavy]{Aplicabilidade em Campo}
+        Uma margem espacial de $\sim 3\,\text{km}$, aliada à visibilidade da pluma de fumaça e à magnitude do incêndio, é suficiente para direcionar \textbf{brigadas e despacho operacional} à região correta.
+      \end{infocard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% FRAME 14: CONCLUSÕES E TRABALHOS FUTUROS
+% ============================================================
+\begin{frame}{Conclusões e Trabalhos Futuros}
+  \begin{columns}[T, totalwidth=\textwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{infocard}[InpeNavy]{Principais Conclusões}
+        \begin{itemize}\setlength{\itemsep}{4.5pt}
+          \item \textbf{Viabilidade regional ($24\,\text{h}$):} XGBoost multiescala livre de vazamento mais que dobrou o PR-AUC da persistência ($+109{,}7\%$, Lift $93\times$).
+          \item \textbf{Uso operacional:} assertividade de \textbf{$84{,}3\%$} ($3\times 3$) a \textbf{$91{,}7\%$} ($5\times 5$) no apoio à tomada de decisão.
+          \item \textbf{Explicabilidade física:} estatísticas de FRP (sem viés de soma) somam valor real; clima ($17{,}2\%$) e relevo ($10{,}6\%$) complementam o pilar espacial ($63{,}0\%$).
+        \end{itemize}
+      \end{infocard}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{infocard}[FireOrange]{Trabalhos Futuros}
+        \begin{itemize}\setlength{\itemsep}{4.5pt}
+          \item \textbf{Otimização:} Otimizar os hiperparâmetros.
+          \item \textbf{Generalização:} múltiplos anos/estações, validação espacial por blocos e avaliação em outros biomas.
+          \item \textbf{Novas variáveis:} ação antrópica (uso/cobertura da terra, malha viária, propriedades rurais) e previsões meteorológicas para o dia $t$.
+          \item \textbf{Escala:} testar outras resoluções de grade para ampliar a precisão espacial.
+        \end{itemize}
+      \end{infocard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% FRAME 15: ENCERRAMENTO
+% ============================================================
+{
+\setbeamercolor{background canvas}{bg=InpeNavy}
+\begin{frame}[plain,noframenumbering]
+  \centering
+  \vspace{1.2cm}
+  {\Huge\bfseries\color{white}Obrigado!}
+
+  \vspace{0.5cm}
+  {\color{FireOrange}\rule{4.5cm}{1.8pt}}
+
+  \vspace{0.6cm}
+  {\large\color{white!90}Perguntas?}
+
+  \vspace{1.1cm}
+  {\small\color{white!85}
+  William Max dos S S Silva\\[3pt]
+  \texttt{william.silva@inpe.br}\\[3pt]
+  Instituto Nacional de Pesquisas Espaciais (INPE) -- PPGCAP
+  }
+\end{frame}
+}
+
+\end{document}

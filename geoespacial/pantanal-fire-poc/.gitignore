@@ -1,0 +1,27 @@
+# Dados e saídas pesadas
+data/raw/*.csv
+data/raw/*.gpkg
+data/raw/*.shp
+data/raw/*.tif
+data/raw/Biomas_250mil/
+data/processed/*.parquet
+data/processed/*.gpkg
+outputs/models/*.json
+outputs/models/*.ubj
+outputs/models/*.pkl
+
+# Python e ambientes
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Sistema
+.DS_Store
+*.log
+
+PLANO.md
+README.md

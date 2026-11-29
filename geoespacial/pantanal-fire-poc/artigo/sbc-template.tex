@@ -1,0 +1,247 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs,amsmath,multirow}
+
+
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabela}
+\renewcommand{\refname}{Referências}
+
+\graphicspath{{../outputs/figures/}}
+
+     
+\sloppy
+
+\title{Previsão de incêndios e explicabilidade de variáveis: um estudo de caso no Pantanal Brasileiro em Agosto de 2024}
+
+\author{William Max dos S S Silva\inst{1} }
+
+
+\address{Instituto Nacional de Pesquisas Espaciais (INPE)\\
+  Av. dos Astronautas, 1758, Jardim da Granja, São José dos Campos, SP, 12227-010
+  \email{william.silva@inpe.br}
+}
+
+\begin{document} 
+
+\maketitle
+
+\begin{abstract}
+This work proposes a machine learning approach (\textit{XGBoost}) for daily wildfire hotspot prediction and variable explainability in the Brazilian Pantanal during August 2024. Active fire detections (BDQueimadas/INPE), Sentinel-2 spectral indices (BDC/STAC), ERA5 climate reanalysis, and Copernicus DEM topography were integrated into a regular $2\,\text{km} \times 2\,\text{km}$ grid (\texttt{EPSG:5880}), yielding 31 features built strictly up to $t-1$ under a leak-free temporal split. The full model achieved a PR-AUC of $0.4356$ ($+109.7\%$ over persistence; $93\times$ Lift) and ROC-AUC of $0.9648$. Under neighborhood spatial verification ($3\times 3$, $\sim 2.8\,\text{km}$), alarm precision reached $84.3\%$ with $67.1\%$ recall. SHAP analysis confirmed physical coherence, highlighting fire history and neighborhood ($63.0\%$), followed by climate ($17.2\%$), terrain ($10.6\%$), and spectral indices ($9.2\%$).
+\end{abstract}
+     
+\begin{resumo}
+Este trabalho propõe uma abordagem baseada em aprendizado de máquina (\textit{XGBoost}) para a previsão diária de ocorrência de focos de calor e explicabilidade de variáveis no bioma Pantanal em agosto de 2024. Integraram-se dados do BDQueimadas/INPE, índices espectrais Sentinel-2 (BDC/STAC), reanálise climática ERA5 e topografia (Copernicus DEM) em uma grade regular de $2\,\text{km} \times 2\,\text{km}$ (\texttt{EPSG:5880}), compondo 31 atributos construídos estritamente até $t-1$ sob particionamento temporal sem vazamento. O modelo completo atingiu PR-AUC de $0{,}4356$ ($+109{,}7\%$ sobre a persistência; \textit{Lift} de $93\times$) e ROC-AUC de $0{,}9648$. Na verificação espacial por vizinhança ($3\times 3$, $\sim 2{,}8\,\text{km}$), a assertividade dos alarmes alcançou $84{,}3\%$ com $67{,}1\%$ de cobertura. A análise SHAP evidenciou coerência física e predominância do histórico e vizinhança ($63{,}0\%$), seguidos por clima ($17{,}2\%$), relevo ($10{,}6\%$) e variáveis espectrais ($9{,}2\%$).
+\end{resumo}
+
+
+\section{Introdução}
+
+O Manejo Integrado do Fogo (MIF) consolidou-se como política pública no Brasil com a sanção da Lei nº 14.944/2024, que instituiu a Política Nacional de Manejo Integrado do Fogo (PNMIF)~\cite{brasil2024lei14944}. Além de orientar ações de prevenção e combate, a legislação preconiza o investimento em ferramentas tecnológicas e científicas para mitigar os impactos dos incêndios, os quais provocam severas perdas de biodiversidade, degradação ambiental e agravos à saúde pública, especialmente doenças respiratórias~\cite{PIVELLO2021233, Oliveira2022, turibio2026incendios}. Embora o país conte com estruturas consolidadas de monitoramento e coordenação operacional, como o Centro Integrado Multiagências de Coordenação Operacional Nacional (CIMAN)~\cite{inpe2026ciman}, grande parte das estratégias de combate ainda possui caráter predominantemente reativo, atuando após a detecção dos focos ativos.
+
+Nesse contexto, a integração de estratégias de manejo com modelos computacionais baseados em aprendizado de máquina (\textit{Machine Learning} -- ML) tem se mostrado promissora para ampliar a capacidade de monitoramento e previsão. Na literatura de sensoriamento remoto aplicado ao fogo, abordagens de ML vêm sendo empregadas em diferentes frentes: desde modelos estatísticos clássicos, como a regressão logística utilizada por Koutsias e Karteris~\cite{koutsias2000} para o mapeamento de áreas queimadas em imagens Landsat-5 TM, até técnicas voltadas à detecção automatizada de focos de calor em imagens~\cite{lucas2024utilizacao}. Uma revisão sistemática abrangendo o período de 1990 a 2023 destacou o forte crescimento da sinergia entre sensoriamento remoto e aprendizado profundo (\textit{deep learning}) para a detecção precoce de incêndios~\cite{land13101696}. Em aplicações mais próximas ao planejamento e à antecipação do risco, Juvanhol et al.~\cite{juvanhol2023use} aplicaram algoritmos de ML para delimitar unidades de manejo do fogo na Mata Atlântica, enquanto Wang et al.~\cite{WANG20253701} empregaram modelos baseados em árvores de decisão impulsionadas por gradiente (\textit{XGBoost}) combinados a aprendizado ativo para a previsão de risco de incêndios florestais. Contudo, ainda há demanda por estudos que avaliem a previsão espaço-temporal diária de curto prazo integrando dados multiescala sem vazamento temporal e que expliquem fisicamente a importância das variáveis preditoras.
+
+Diante desse cenário, este trabalho apresenta um estudo de caso exploratório que propõe uma abordagem baseada em árvores de decisão (\textit{XGBoost}) para prever a ocorrência diária de focos de calor e gerar alertas operacionais com 24 horas de antecedência. Além do desempenho preditivo, busca-se quantificar, por meio de um estudo de ablação e técnicas de explicabilidade, quais grupos de variáveis geoespaciais mais contribuem para as decisões do modelo e em que medida refletem a dinâmica física do fogo. O experimento foi conduzido no bioma Pantanal, ecossistema recorrentemente afetado por grandes incêndios~\cite{RIBEIRO2023271}, com foco no mês de agosto de 2024, período marcado por condições compostas extremas de seca e calor e elevada severidade do fogo na região~\cite{belem2026}.
+
+\section{Metodologia} \label{sec:metodologia}
+
+Todo o experimento foi implementado em Python 3.12.2~\cite{2009python3}, utilizando as bibliotecas NumPy, Pandas, GeoPandas, SciPy e odc-stac para manipulação e análise, além de Scikit-learn, XGBoost~\cite{chen2016xgboost} e \textit{Shapley Additive Explanations} (SHAP)~\cite{lundberg2017shap} para modelagem e explicabilidade.
+
+\subsection{Fontes de Dados} \label{sec:fontes}
+
+Para compor os atributos descritos na Seção~\ref{sec:atributos}, integraram-se quatro fontes geoespaciais de diferentes resoluções nativas harmonizadas para a grade analítica de $2\,\text{km} \times 2\,\text{km}$ (\texttt{EPSG:5880}):
+
+\begin{itemize}
+    \item \textbf{Focos de calor (Bloco A):} BDQueimadas/INPE~\cite{inpe_queimadas} (20/07/2024 a 31/08/2024), contendo coordenadas geográficas, satélite, data/hora, FRP e dias sem chuva. Abrangendo 8 satélites dos sensores VIIRS (NOAA-20, NOAA-21 e Suomi-NPP, resolução nominal de $375\,\text{m}$) e MODIS (AQUA e TERRA manhã e tarde, resolução nominal de $1\,\text{km}$) total bruto de 139.507 detecções pontuais, foram removidos 195 registros com \textit{Fire Radiative Power} ($\text{FRP}) \le 0$ ($0{,}14\%$) e retidos 133.523 focos ($95{,}8\%$) contidos na grade oficial do bioma.
+    \item \textbf{Imagens ópticas (Bloco B):} catálogo \textit{SpatioTemporal Asset Catalog} (STAC) do \textit{Brazil Data Cube} (BDC/INPE)~\cite{ferreira2020}, coleção S2\_L2A-1 (Sentinel-2 Nível 2A em formato COG)~\cite{dados_sentinel}, totalizando 439 cenas com cobertura de nuvens inferior a $30\%$ entre 01/07/2024 e 31/08/2024. Cada banda foi reamostrada diretamente de sua resolução nativa ($10\,\text{m}$ para B04/B08; $20\,\text{m}$ para B12/SCL) para a grade de $2\,\text{km}$ via odc-stac, usando média espacial para as bandas espectrais e vizinho mais próximo para a máscara SCL. Aplicou-se a correção radiométrica ($(\text{DN} - 1000)/10000$) e mantiveram-se apenas pixels válidos de céu limpo da máscara SCL (classes 4 -- vegetação, 5 -- solo exposto, 6 -- água e 7 -- não classificado), excluindo nuvens, sombras e \textit{nodata}. A classe água (SCL = 6) foi preservada para evitar que superfícies úmidas ou cicatrizes escuras fossem confundidas com dados ausentes por nuvem, permitindo ao modelo reconhecer áreas alagadas onde a propagação do fogo é mitigada.
+    \item \textbf{Clima diário (Bloco C):} Dados disponíveis de reanálise ERA5/ERA5-Land do ECMWF/Copernicus~\cite{hersbach2020era5, munozsabater2021era5land}, cobrindo o período de 25/07/2024 a 31/08/2024 (resolução nativa de $\sim 11$ a $25\,\text{km}$).
+    \item \textbf{Topografia estática (Bloco C):} modelo digital de elevação Copernicus DEM GLO-30 (resolução nativa de $30\,\text{m}$)~\cite{esa2024copernicusdem}.
+    %Foram gerados 48 \textit{tiles} que cobrem o Pantanal e reamostrados por média espacial via para a grade de $2\,\text{km} \times 2\,\text{km}$.
+\end{itemize}
+
+\subsection{Área de Estudo} \label{sec:area_estudo}
+
+O período principal de modelagem corresponde ao mês de agosto de 2024 (01/08 a 31/08), utilizando-se uma janela prévia em julho (a partir de 20/07 para focos de calor, 25/07 para clima e 01/07 para imagens Sentinel-2) de modo a permitir o cálculo das variáveis defasadas e dos índices espectrais sem perda de observações no início de agosto. A área de estudo compreende, veja a Figura \ref{fig:area_estudo}, o bioma Pantanal brasileiro.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.95\textwidth]{00_area_estudo_grade_2km.png}
+\caption{Área de estudo: (a) localização do bioma Pantanal no Brasil; (b) discretização do bioma na grade regular de $2\,\text{km} \times 2\,\text{km}$ em projeção métrica \texttt{EPSG:5880}; e (c) detalhe local da malha de $2 \times 2\,\text{km}$.}
+\label{fig:area_estudo}
+\end{figure}
+
+A região de estudo, delimitada pelo recorte oficial do Instituto Brasileiro de Geografia e Estatística (IBGE) e reprojetado para o sistema de coordenadas métricas \texttt{EPSG:5880} (SIRGAS 2000 / Brazil Polyconic), foi discretizada em uma grade quadrada regular de $2\,\text{km} \times 2\,\text{km}$, resultando em 39.308 células válidas sobre o bioma e 1.218.548 amostras espaço-temporais (célula $\times$ dia) ao longo dos 31 dias de agosto de 2024, com 9.210 células/dia com ocorrência de fogo ($0{,}756\%$). A resolução de $2\,\text{km}$ e o alcance das janelas de vizinhança foram embasados pela análise geoestatística exploratória dos focos de agosto, vide Figura~\ref{fig:variograma}.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{04_semivariograma.png}
+\caption{Semivariograma experimental na grade de $2\,\text{km} \times 2\,\text{km}$ para $\log(1+\text{focos})$ (esquerda) e $\log(1+\text{FRP médio})$ (direita), indicando as escalas das janelas $3\times 3$, $5\times 5$ e $9\times 9$.}
+\label{fig:variograma}
+\end{figure}
+
+O semivariograma experimental apresentou baixo efeito pepita na escala de $2\,\text{km}$ ($16{,}6\%$ do patamar global, contra $14{,}8\%$ em uma grade de $1\,\text{km}$) e dependência espacial expressiva até cerca de $12\,\text{km}$, enquanto o Índice $I$ de Moran Global atingiu $I = 0{,}825$ ($p = 0{,}005$, janela $3\times 3$), com $96{,}7\%$ das células queimadas concentradas em agrupamentos contíguos (\textit{High-High}), evidenciando forte relação entre a ocorrência de fogo em uma célula e a presença de fogo em sua vizinhança. Outro ponto levado em consideração para a definição das dimensões da célula foi equilibrar boa representação do fenômeno e velocidade de processamento (redução de aproximadamente $4\times$ no volume de amostras frente a $1\,\text{km}$), além de evitar o agravamento do desbalanceamento de classes observado em células de $1\,\text{km}$ (prevalência diária de $\sim 0{,}42\%$).
+
+\subsection{Atributos Espaciais, Temporais e Estáticos} \label{sec:atributos}
+
+A variável alvo binária $y_{c,t} \in \{0, 1\}$ indica a ocorrência de ao menos um foco de calor na célula $c$ no dia $t$. Para garantir ausência estrita de vazamento de dados (\textit{data leakage}), todos os atributos dinâmicos utilizados para prever o dia $t$ foram construídos exclusivamente com informações disponíveis até $t - 1$, além de excluir os índices de coordenadas das variáveis de entrada para evitar memorização espacial. Ao todo, foram construídas 31 variáveis preditoras:
+
+\begin{itemize}
+    \item \textbf{Atributos temporais da célula (Bloco A):} agregou-se o histórico diário por célula com deslocamento temporal, obtendo quantidade de focos em $t-1$, indicador binário de fogo em $t-1$, somas das ocorrências $y_{c,t}$  em 3 e 7 dias, número de satélites distintos em $t-1$, número de dias com fogo na última semana e estatísticas de intensidade energética do FRP (média em $t-1$ e em 3 dias, percentil 90 em $t-1$ e em 3 dias, e máximo em $t-1$). Optou-se pela média, percentil 90 e máximo em vez da soma de FRP porque o FRP representa potência radiativa instantânea e sua soma sofreria viés pelo número de passagens orbitais, além da não equidade do FRP de focos adjuntos advindos de satélites distintos.
+    \item \textbf{Atributos espaciais e de vizinhança (Bloco A):} sobre a grade 2D do dia $t-1$, aplicou-se convolução bidimensional, com centro zerado em janelas de Moore $3\times 3$ ($\sim 2{,}8\,\text{km}$), $5\times 5$ ($\sim 5{,}6\,\text{km}$) e $9\times 9$ ($\sim 11{,}3\,\text{km}$) para contabilizar vizinhos em chamas, bem como o FRP médio dos vizinhos ativos em $3\times 3$. Em paralelo, utilizou-se uma árvore espacial sobre as coordenadas métricas dos focos reais de $t-1$ para calcular a distância euclidiana em quilômetros do centroide de cada célula ao foco ativo mais próximo e interpolar os dias sem chuva.
+    \item \textbf{Atributos espectrais (Bloco B):} a partir das bandas B04 (RED), B08 (NIR) e B12 (SWIR2) reamostradas para $2\,\text{km}$, calcularam-se os índices NDVI~\cite{rouse1974} e NBR~\cite{key2006} e suas variações entre as duas passagens válidas mais recentes anteriores ao dia $t$ ($t_{k-1} < t_k < t$), associadas a cada célula, além da idade da imagem em dias possibilitando o modelo saber o quão recente, ou confiável, é o dado:
+\end{itemize}
+
+\begin{equation}
+    \text{NDVI}(t) = \frac{\text{NIR}(t_k) - \text{RED}(t_k)}{\text{NIR}(t_k) + \text{RED}(t_k)}, \qquad t_k < t
+\end{equation}
+
+\begin{equation}
+    \text{NBR}(t) = \frac{\text{NIR}(t_k) - \text{SWIR2}(t_k)}{\text{NIR}(t_k) + \text{SWIR2}(t_k)}, \qquad t_k < t
+\end{equation}
+
+\begin{equation}
+    \Delta\text{NBR}(t) = \text{NBR}(t_k) - \text{NBR}(t_{k-1}), \qquad t_{k-1} < t_k < t
+\end{equation}
+
+\begin{equation}
+    \Delta\text{NDVI}(t) = \text{NDVI}(t_k) - \text{NDVI}(t_{k-1}), \qquad t_{k-1} < t_k < t
+\end{equation}
+
+\begin{itemize}
+    \item \textbf{Atributos climáticos e de relevo (Bloco C):} a partir do Copernicus DEM agregado para $2\,\text{km}$, extraíram-se dois atributos estáticos: elevação média e declividade média em graus, calculada via gradiente espacial. Para os atributos meteorológicos do ERA5, devido ao limite de requisições da API e à resolução nativa mais grosseira ($\sim 11$--$25\,\text{km}$) frente à grade de $2\,\text{km}$, amostrou-se uma malha regular de 1 ponto a cada $50\,\text{km}$ (passo de 25 células sobre o Pantanal, cerca de 60 pontos) e atribuiu-se cada célula ao ponto meteorológico mais próximo. Foram extraídas sete variáveis em $t-1$: temperatura média e máxima a $2\,\text{m}$ do solo, umidade relativa mínima a $2\,\text{m}$, velocidade máxima e direção predominante do vento a $10\,\text{m}$, precipitação diária em $t-1$ e precipitação acumulada nos 3 dias anteriores.
+\end{itemize}
+
+\subsection{Modelos, Desbalanceamento e Protocolo de Ablação} \label{sec:modelos}
+
+Para refletir o cenário operacional de previsão diária sem vazamento temporal, adotou-se um particionamento cronológico estrito sobre agosto de 2024: \textbf{Treino} de 01/08 a 18/08 (707.544 amostras; $0{,}850\%$ positivas), \textbf{Validação} de 19/08 a 22/08 (157.232 amostras; $0{,}901\%$ positivas, contemplando a ascensão do pico de agosto) e \textbf{Teste} intocado de 23/08 a 31/08 (353.772 amostras; $0{,}503\%$ positivas, abrangendo tanto a entrada de uma frente fria em 25/08 quanto o novo pico de 30/08).
+
+Foram avaliados dois modelos de referência (\textit{baselines}) e o modelo principal baseado em árvores impulsionadas por gradiente, todos os treinos foram ajustados sem viés de vazamento de dados:
+\begin{itemize}
+    \item \textbf{Baseline 0 -- Persistência:} regra determinística que prevê ocorrência de fogo no dia $t$ exatamente nas células que apresentaram fogo em $t-1$.
+    \item \textbf{Baseline 1 -- Regressão Logística:} composto por imputação pela mediana, padronização Z-score e regressão logística com peso balanceado via método do pacote (Scikit-learn) para compensar o desbalanceamento.
+    \item \textbf{Modelo Principal -- XGBoost:} classificador baseado em árvores impulsionadas por gradiente (\textit{Extreme Gradient Boosting}), treinado com método baseado em histogramas para eficiência em larga escala e regularizado com profundidade máxima de 6 níveis (\texttt{max\_depth=6}), peso mínimo por nó filho igual a 10 (\texttt{min\_child\_weight=10}), taxa de aprendizado de $0{,}05$ e subamostragem aleatória de $80\%$ das observações e de $80\%$ dos atributos por árvore. O treinamento (até 1.000 árvores) empregou-se parada antecipada (\textit{early stopping}) após 50 iterações sem melhoria na métrica PR-AUC sobre o conjunto de validação e ponderação da classe positiva na função objetivo (\textit{log-loss}) pela razão $n_{\text{neg}} / n_{\text{pos}} \approx 116{,}6$, calculada exclusivamente no treino.
+\end{itemize}
+
+Para investigar quais grupos de variáveis efetivamente agregam ganho preditivo e testar hipóteses de redundância, conduziu-se um estudo de ablação com 7 cenários no mesmo particionamento temporal: (1) Persistência; (2) Regressão Logística (31 atributos); (3) XGBoost -- Bloco A (17 atributos); (4) XGBoost -- Bloco A + B (22 atributos); (5) XGBoost -- Completo A + B + C (31 atributos); (6) XGBoost Completo sem FRP (25 atributos, testando se o FRP é redundante frente à vizinhança); e (7) XGBoost Completo sem Vizinhança/Distância (26 atributos).
+
+\subsection{Métricas de Avaliação, Verificação Espacial e Explicabilidade} \label{sec:metricas}
+
+Devido ao desbalanceamento severo do conjunto de teste ($0{,}503\%$ de positivos), métricas como a acurácia são enganosas e mesmo a curva ROC pode mascarar diferenças entre modelos devido ao elevado número de verdadeiros negativos. Assim, adotou-se a área sob a curva Precision-Recall (PR-AUC) como métrica principal, acompanhada de ROC-AUC, \textit{Precision}, \textit{Recall}, $F_1$-score e Lift (razão entre a precisão dos alarmes e a prevalência base do Teste). O limiar de decisão foi calibrado exclusivamente no conjunto de validação maximizando o $F_1$-score e aplicado congelado ao Teste.
+
+Como frentes de incêndio frequentemente se deslocam em 24 horas, a avaliação estritamente pixel a pixel penaliza como erro completo alertas emitidos imediatamente adjacentes à célula ativa. Para quantificar a assertividade operacional, aplicou-se a verificação espacial por vizinhança nas janelas $1\times 1$ (exata), $3\times 3$ ($\sim 2$--$2{,}8\,\text{km}$) e $5\times 5$ ($\sim 4$--$5{,}6\,\text{km}$), medindo a fração de fogos reais cobertos por ao menos um alarme na janela (\textit{Recall} espacial) e a fração de alarmes confirmados por fogo real na janela (\textit{Precision} espacial).
+
+Por fim, a interpretabilidade global e física do modelo completo foi conduzida no conjunto de teste (sobre uma subamostra de 10.000 observações do conjunto de Teste, composta por todos os 1.780 casos positivos e 8.220 casos negativos sorteados aleatoriamente), avaliando impactos individuais (\textit{beeswarm}) e a participação percentual de cada bloco de variáveis. 
+
+\section{Resultados e Discussão} \label{sec:results}
+
+\subsection{Estudo de Ablação e impacto dos blocos de variáveis} \label{sec:ablacao}
+
+A Tabela~\ref{tab:ablacao} sintetiza o desempenho dos sete cenários experimentais avaliados sob o mesmo particionamento temporal estrito. Observa-se uma progressão monotônica consistente na métrica principal (PR-AUC no Teste 23/08 a 31/08) à medida que novas fontes geoespaciais são incorporadas: o XGBoost Completo (Blocos A + B + C, 31 atributos) atingiu PR-AUC de $0{,}4356$ e ROC-AUC de $0{,}9648$, representando um ganho de \textbf{$+109{,}7\%$} sobre o \textit{baseline} de Persistência ($0{,}2077$) e de \textbf{$+46{,}6\%$} sobre a Regressão Logística ($0{,}2972$). Considerando a prevalência real de fogo no Teste ($0{,}503\%$), a precisão alcançada ($46{,}67\%$) corresponde a um $\text{Lift} = \frac{\text{Precision}}{\text{Prevalência Base}} = \frac{0{,}4667}{0{,}00503} \approx 92{,}78$, ou seja, $93\times$ sobre o acaso.
+
+\begin{table}[!h]
+\centering
+\caption{Resultados do estudo de ablação sob particionamento temporal estrito (Validação: 19--22/08/2024; Teste: 23--31/08/2024).}
+\label{tab:ablacao}
+\makebox[\textwidth][c]{%
+\small
+\begin{tabular}{lccccccc}
+\toprule
+\multirow{2}{*}{\textbf{Cenário / Modelo}} & \multirow{2}{*}{\textbf{Atrib.}} & \textbf{PR-AUC} & \textbf{PR-AUC} & \textbf{ROC-AUC} & \multirow{2}{*}{\textbf{Precision}} & \multirow{2}{*}{\textbf{Recall}} & \multirow{2}{*}{\textbf{F1}} \\
+                                           &                                  & \textbf{(Val.)} & \textbf{(Teste)} & \textbf{(Teste)} &                                     &                                  &                              \\
+\midrule
+Persistência (Baseline 0)                  & 1  & 0,3203 & 0,2077 & 0,7333 & 0,4366 & 0,4697 & 0,4525 \\
+Regressão Logística (Baseline 1)           & 31 & 0,3989 & 0,2972 & 0,9466 & 0,3533 & 0,5000 & 0,4140 \\
+XGBoost -- Bloco A                         & 17 & 0,5669 & 0,3996 & 0,9464 & 0,4226 & 0,4955 & 0,4562 \\
+XGBoost -- Bloco A + B                     & 22 & 0,5850 & 0,4128 & 0,9514 & 0,4713 & 0,4657 & 0,4685 \\
+\textbf{XGBoost -- Completo (A + B + C)}   & \textbf{31} & \textbf{0,5887} & \textbf{0,4356} & \textbf{0,9648} & \textbf{0,4667} & \textbf{0,4685} & \textbf{0,4676} \\
+XGBoost Completo \textit{sem FRP}          & 25 & 0,5875 & 0,4138 & 0,9603 & 0,4136 & 0,5084 & 0,4561 \\
+XGBoost Completo \textit{sem Viz/Dist}     & 26 & 0,4996 & 0,3585 & 0,8791 & 0,5274 & 0,4112 & 0,4621 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Os experimentos de remoção direta respondem a duas hipóteses centrais sobre a importância das variáveis: (i) a retirada do contexto espacial (sem Vizinhança e Distâncias) causou a maior queda de desempenho ($-0{,}0771$ em PR-AUC e $-0{,}0857$ em ROC-AUC), confirmando a dependência espacial como o pilar preditivo principal; e (ii) contrariamente à hipótese inicial de redundância, a exclusão das 6 variáveis de FRP (sem FRP) reduziu o PR-AUC no Teste em $-0{,}0218$ ($0{,}4356 \to 0{,}4138$) e derrubou a precisão de $46{,}7\%$ para $41{,}4\%$, demonstrando que a intensidade energética do fogo complementa a informação puramente geométrica de vizinhança.
+
+As curvas de aprendizado (Figura~\ref{fig:curvas_treino}) confirmam que a parada antecipada na Validação (árvore 111 no modelo Completo) interrompeu o treinamento próximo ao platô de generalização do Teste, evitando sobreajuste severo. 
+\newpage
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.85\textwidth]{19_curvas_treino_val_teste.png}
+\caption{Curvas de aprendizado (PR-AUC em Treino, Validação e Teste) e ponto de parada antecipada (\textit{early stopping}) nos principais cenários do estudo de ablação.}
+\label{fig:curvas_treino}
+\end{figure}
+
+Já a Figura~\ref{fig:pr_roc} ilustra a superioridade do XGBoost Completo em toda a faixa da curva Precisão-Revocação e evidencia o colapso do cenário \textit{sem Viz/Dist} logo após o ponto da Persistência (\textit{Recall} $\approx 0{,}47$): até esse limiar, o histórico da própria célula basta para identificar focos que permanecem ativos do dia anterior; acima dele, quando o modelo precisa antecipar a propagação do fogo para células ainda não queimadas em $t-1$, a ausência do contexto espacial faz a precisão cair abruptamente.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{20_ablacao_curvas_pr_roc.png}
+\caption{Curvas Precision-Recall (esquerda) e ROC (direita) no conjunto de Teste (23--31/08/2024) na ablação.}
+\label{fig:pr_roc}
+\end{figure}
+
+
+\subsection{Explicabilidade das variáveis (SHAP)} \label{sec:shap}
+
+A análise via SHAP sobre o XGBoost completo no Teste (Figura~\ref{fig:shap}) possibilita quantificar a contribuição agregada de cada bloco no poder explicativo total ($\sum \text{mean}|\text{SHAP}|$): \textbf{Histórico e Vizinhança} respondem por \textbf{$63{,}0\%$}, seguidos por \textbf{Clima ERA5} (\textbf{$17{,}2\%$}), \textbf{Relevo DEM} (\textbf{$10{,}6\%$}, com apenas duas variáveis) e \textbf{Sentinel-2 STAC} (\textbf{$9{,}2\%$}).
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.45\textwidth]{13_shap_beeswarm.png}
+\caption{Explicabilidade SHAP do XGBoost Completo no Teste: impacto e direção física das 18 variáveis mais influentes.}
+\label{fig:shap}
+\end{figure}
+
+No nível individual (Figura~\ref{fig:shap}, esquerda), os efeitos aprendidos mostram coerência física com a dinâmica do fogo: \texttt{dist\_foco\_t1\_km} (distância ao foco mais próximo em $t-1$) domina o ranking, indicando que células distantes de focos ativos reduzem fortemente a probabilidade de fogo, enquanto células próximas a elevam. A variável \texttt{elevacao\_m} (elevação do terreno em metros) mostra que menores elevações favorecem a ocorrência do fogo, e \texttt{viz\_fogo\_9x9\_t1} (números de vizinhos 9x9 com fogo em $t-1$) e \texttt{viz\_frp\_mean\_3x3\_t1} (energia média dos vizinhos 3x3 em $t-1$) confirmam o papel combinado da extensão e da intensidade energética das frentes vizinhas. Entre as variáveis climáticas, \texttt{vento\_dir\_t1} (direção majoritária do vento), \texttt{vento\_max\_t1} (vento máximo em $t-1$), \texttt{umidade\_min\_t1} (umidade mínima em $t-1$) e \texttt{precip\_t1} (precipitação em $t-1$) capturam a modulação meteorológica e a supressão do fogo associada à entrada de frentes frias, com maiores valores de umidade e precipitação em $t-1$ reduzindo fortemente o risco. No bloco espectral, as contribuições concentram-se mais próximas de zero, indicando impacto individual mais modesto, o que pode refletir a suavização decorrente da reamostragem por média espacial de $10\text{--}20\,\text{m}$ para a grade de $2\,\text{km}$, ainda assim, valores mais baixos de \texttt{nbr\_pre} associam-se à menor ocorrência (menor disponibilidade de biomassa), enquanto variações negativas em \texttt{delta\_ndvi\_pre} (ressecamento recente da vegetação) elevam a propensão à queima.
+
+
+\subsection{Assertividade Operacional e Verificação Espacial por Vizinhança} \label{sec:verificacao_espacial}
+
+Embora a avaliação estrita pixel a pixel ($0\,\text{km}$) forneça \textit{Precision} de $46{,}7\%$ e \textit{Recall} de $46{,}9\%$, a inspeção cartográfica do pico de 30/08/2024 (Figura~\ref{fig:mapa_sobreposto}) revela que a grande maioria dos falsos negativos (FN) e falsos positivos (FP) situa-se imediatamente adjacente aos verdadeiros positivos (VP) e dentro das manchas de elevada probabilidade prevista ($p \in [0{,}60;\, 0{,}94]$), refletindo pequenos deslocamentos espaciais na propagação diária das frentes.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.9\textwidth]{15b_mapa_sobreposto_prob_erros_30ago.png}
+\caption{Sobreposição do mapa de probabilidade prevista (XGBoost Completo) com os acertos (VP) e erros (FP/FN) no pico de 30/08/2024: Pantanal completo (esquerda) e detalhe no Pantanal Sul (direita), evidenciando a concentração de FN e FP nas bordas das frentes de alto risco.}
+\label{fig:mapa_sobreposto}
+\end{figure}
+
+Conforme quantificado na Tabela~\ref{tab:verificacao_espacial}, ao admitir tolerância operacional de apenas uma célula vizinha ($3\times 3$, raio de $\sim 2{,}8\,\text{km}$), $84{,}3\%$ de todos os alarmes emitidos ($1.507 / 1.787$) correspondem a incêndios reais na mesma frente, cobrindo \textbf{$67{,}1\%$} de todas as ocorrências do bioma. Na escala de $5\times 5$ ($\sim 5\,\text{km}$), a assertividade dos alarmes alcança $91{,}7\%$ com cobertura de \textbf{$73{,}8\%$} dos incêndios reais ($F_1 = 0{,}8178$).
+
+\begin{table}[h!]
+\centering
+\caption{Verificação espacial operacional do XGBoost completo no Teste.}
+\label{tab:verificacao_espacial}
+\makebox[\textwidth][c]{%
+\begin{tabular}{lccc}
+\toprule
+\multirow{2}{*}{\textbf{Tolerância}} & \textbf{Recall}          & \textbf{Precision}             & \multirow{2}{*}{\textbf{F1}} \\
+                                     & \textbf{(Fogo Alertado)} & \textbf{(Alarmes Confirmados)} &                              \\
+\midrule
+Célula exata ($0\,\text{km}$ / $1\times 1$) & $46{,}9\%$ (834 / 1.780) & $46{,}7\%$ (834 / 1.787) & 0,4676 \\
+\textbf{ $3\times 3$ ($\sim 2$--$2{,}8\,\text{km}$)} & \textbf{$67{,}1\%$} (1.194 / 1.780) & \textbf{$84{,}3\%$} (1.507 / 1.787) & \textbf{0,7472} \\
+\textbf{ $5\times 5$ ($\sim 4$--$5{,}6\,\text{km}$)} & \textbf{$73{,}8\%$} (1.314 / 1.780) & \textbf{$91{,}7\%$} (1.638 / 1.787) & \textbf{0,8178} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Esses resultados evidenciam o potencial prático das variáveis e o êxito do treinamento, visto que, a maioria dos falsos positivos e das omissões concentra-se nas bordas das manchas de alta probabilidade, flexibilizar a tolerância para a vizinhança imediata ($3\times 3$, margem de aproximadamente $3\,\text{km}$) permite cobrir cerca de $67\%$ das ocorrências reais com $84{,}3\%$ de assertividade nos alarmes, precisão espacial suficiente para, aliada à visibilidade da pluma de fumaça e à magnitude do incêndio em campo, direcionar as operações e brigadas para a região correta. 
+
+
+\section{Conclusão} \label{sec:conclusoes}
+
+O presente trabalho demonstrou a viabilidade de gerar previsões diárias de ocorrência de incêndios em escala regional, com foco no bioma Pantanal, integrando dados de satélite, reanálise climática e topografia em um modelo XGBoost livre de vazamento temporal. Embora a precisão estrita em escala de pixel ($2\,\text{km}$) seja de $46{,}7\%$, a assertividade operacional alcança $84{,}3\%$ ao admitir tolerância de uma célula vizinha ($\sim 2{,}8\,\text{km}$, com $67{,}1\%$ de cobertura das ocorrências reais), evidenciando o potencial prático da abordagem no apoio ao monitoramento e tomada de decisões. Além disso, as variáveis exploradas apresentaram coerência física com a dinâmica do fogo descrita na literatura, destacando-se o uso de estatísticas agregadas de FRP (média, percentil 90 e máximo) para representar a intensidade energética sem o viés de soma entre múltiplos sensores, bem como o papel complementar das variáveis meteorológicas e topográficas, que elevaram consistentemente o PR-AUC e responderam por $27{,}8\%$ do poder explicativo no SHAP ($17{,}2\%$ de clima e $10{,}6\%$ de relevo).
+
+Como trabalhos futuros, destacam-se três frentes principais de aprimoramento. Primeiro, aplicar métodos sistemáticos de otimização de hiperparâmetros, dado que neste estudo utilizou-se uma configuração fixa regularizada. Segundo, expandir a janela temporal para múltiplos anos e estações, bem como incorporar esquemas de validação cruzada espacial por blocos e em outros biomas, avaliando a capacidade de generalização do modelo em regimes distintos. Outro passo é incluir variáveis antrópicas ausentes nesta prova de conceito, como uso e cobertura da terra, proximidade a estradas e propriedades rurais, além de previsões meteorológicas para o próprio dia $t$, de modo a aprimorar a antecipação de mudanças bruscas do tempo melhorando também sua escala de representação. E por fim, avaliar outras grades a fim de aumentar a precisão espacial.
+
+\bibliographystyle{sbc}
+\bibliography{sbc-template}
+
+\end{document}
