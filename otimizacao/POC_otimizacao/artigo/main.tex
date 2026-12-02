@@ -1,0 +1,186 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage{amsmath}
+%\usepackage[latin1]{inputenc}  
+
+\usepackage{soul}
+\usepackage{xcolor}
+
+\usepackage[num, abnt-emphasize=bf]{abntex2cite}
+\citebrackets[]
+\citeoption{abnt-etal-list=3}
+\citeoption{abnt-etal-cite=3}
+
+\usepackage{caption}
+\captionsetup[figure]{name={Figura}}
+\captionsetup[table]{name={Tabela}}
+
+     
+\sloppy
+
+\title{Uso de algoritmo genético na parametrização de eventos de fogo: um estudo de caso no Pantanal em 2024.}
+
+\author{William M. S. S. Silva\inst{1}}
+
+
+\address{
+    Instituto Nacional de Pesquisas Espaciais (INPE), 515, São José dos Campos \\ 
+    12227-010, SP, Brazil
+  \email{william.silva@inpe.br}
+}
+
+\begin{document} 
+
+\maketitle
+
+\begin{abstract}
+  Spatial buffer radius parametrization is critical for the accuracy of fire events in the DescrEVE methodology and is traditionally defined empirically. This work uses a Genetic Algorithm (GA) to automatically optimize this radius for GOES-16 active fires in the Pantanal (August--September 2024). The multi-objective fitness maximizes spatial agreement (Dice/$F_1$) with Sentinel-2/VIIRS reference burn scars while penalizing event fragmentation. Across ten independent runs validated in a separate region, the GA converged to $1154.24 \pm 5.05$~m (global optimum of $1150.7$~m vs. the $1300$~m default), reducing overestimated area by $8.91\%$ ($132.70$~km$^2$) and increasing precision by $1.32$~p.p., with minor recall loss ($2.35$~p.p.) and lower empirical reliance.
+\end{abstract}
+     
+\begin{resumo}
+  A parametrização do raio do \textit{buffer} espacial é determinante para a acurácia dos eventos de fogo na metodologia DescrEVE, sendo tradicionalmente definida de forma empírica. Este trabalho emprega um Algoritmo Genético (AG) para otimizar automaticamente esse raio para focos GOES-16 no Pantanal (agosto--setembro de 2024). A aptidão multiobjetivo maximiza a concordância espacial (Dice/$F_1$) com cicatrizes de referência Sentinel-2/VIIRS e penaliza a fragmentação dos eventos. Em dez rodadas independentes com validação em área distinta, o AG convergiu para 1154,24~$\pm$~5,05~m (ótimo global de 1150,7~m, frente aos 1300~m padrão), reduzindo em 8,91\% (132,70~km²) a área superestimada e elevando a precisão em 1,32~p.p., com baixa perda de \textit{recall} (2,35~p.p.) e menor dependência empírica.
+\end{resumo}
+
+
+\section{Introdução}
+
+O Brasil é muito conhecido pela sua biodiversidade e em 2024, um dos seus biomas, o Pantanal, registrou a seca mais severa desde 1980, com uma temporada
+de fogo antecipada para junho e extensas áreas queimadas~\cite{belem2026}. O monitoramento dessas ocorrências baseia-se em focos de calor, detecções pontuais de fogo ativo disponibilizadas pelo Programa Queimadas do INPE~\cite{inpe_queimadas}. Como um mesmo incêndio pode gerar muitos focos ao longo de dias, a abordagem de monitoramento por focos pode não ser a melhor representação geoespacial~\cite{artes2019}. Deste modo, outras abordagem e modelos são necessários como os eventos de fogo do Descritor de eventos de fogos (DescrEVE), metodologia proposta pelo grupo Queimada do Instituto Nacional de Pesquisa Espaciais (INPE)~\cite{bernini2026}.
+
+Nesta metodologia, os focos de calor são agrupamentos espaço-temporais que resultam em geometrias dotadas de atributos (área, duração, persitência etc.) que representam o incêndio. A extensão espacial e temporal de um evento de fogo está intimamente ligada a sua parametrização: a janela temporal (7 dias) de agregação e o raio de buffer são determinantes. Em geral, esse raio é definido por conhecimento prévio de um especialista em que o buffer são próximos à escala de detecção de cada satélite~\cite{bernini2026}.
+
+A definição dos parâmetros na modelagem e simulação de fenômenos é de grande importância e algumas estratégias são utilizadas no monitoramento de fogo e sensoriamento remotos~\cite{padilla2014}, \cite{math10030300}. A exemplo, os Algoritmos Genéticos (AGs) que são meta-heurísticas baseadas na teoria evolutiva de Darwin~\cite{goldberg1989}. Eles mimetizam a evolução natural ao gerar sucessivas populações de possíveis soluções para um problema, selecionando os indivíduos mais aptos por meio de uma função objetivo. Trata-se de uma abordagem populacional que apresenta vantagens significativas em espaços de busca complexos, problemas sem modelo matemático estrito ou naqueles em que a avaliação baseada em gradiente é inviável ou computacionalmente custosa.
+
+Neste cenário,  a proposta do presente  trabalho é utilizar AG para otimizar a parametrização dos eventos de fogo, a fim de maximizar a função objetivo, visando à menor fragmentação dos eventos e maior concordância espacial com cicatrizes de queimada. Como referência de áreas queimadas~\cite{koutsias2000} foi utilizadas mascaras determinadas por índices espectais, como NBR~\cite{key2006}, NDVI ~\cite{rouse1974}, $\Delta$NBR e $\Delta$NDVI, de imagens Sentinel-2. Assim, este trabalho otimiza, com um AG, o raio do buffer dos eventos de fogo do GOES-16 em duas áreas do Pantanal, entre agosto e setembro de 2024, parametrizando-o em uma área e validando-o na outra. 
+
+Este trabalho é parte do desenvolvimento conjunto entre o autor e um colaborador do grupo Queimadas, também aluno da matéria de métodos de otimização da PPGCAP-INPE (Matheus Venacio), que foi responsável pela classificação das áreas queimadas. A discussão sobre a determinação das áreas queimadas, bem como o uso do AG na parametrização, foi submetida ao Simposio Brasileiro de Sensoriamento Remoto (SBSR) 2027. Deste modo, a classificação das áreas queimadas não é o objetivo aqui, o trabalho se atém apenas à parametrização, tomando como referência as áreas já classificadas. 
+
+\section{Material e métodos}
+
+\subsection{Dados}
+
+Para a geração dos eventos de fogo, foram utilizados focos detectados pelo satélite GOES-16, disponibilizado pelo grupo Queimada ~\cite{inpe_queimadas}, estes eventos são obtidos via metodologia DescrEVE. As áreas de cicatrizes classificadas utilizaram-se imagens Sentinel-2 nível 2A~\cite{mainknorn2017}, \cite{dados_sentinel}, acessadas pelo serviço STAC do projeto Brazil Data Cube (BDC) do INPE~\cite{ferreira2020} com limiares definidos a partir de \textit{mini-batch}. O período sob análise deste trabalho é de 03/08/2024 a 04/09/2024 no Pantanal, as regiões de estudo são: Área~1 com 4328 focos, compreendida entre $57{,}62^{\circ}$~O e $56{,}62^{\circ}$~O e entre $19{,}80^{\circ}$~S e  $18{,}15^{\circ}$~S; e a Área~2 com 7211 focos, entre $56{,}65^{\circ}$~O e $55{,}49^{\circ}$~O e entre $20{,}28^{\circ}$~S e $19{,}37^{\circ}$~S, a Área~2 foi utilizada no treino do AG, e a Área~1, na validação.
+
+\subsection{Mapeamento das cicatrizes de referência}
+
+As máscaras de cicatrizes de queimada empregadas como referência no treinamento e na validação do AG foram elaboradas a partir de mosaicos de imagens Sentinel-2 nível 2A~\cite{mainknorn2017} com cobertura de nuvens inferior a 20\% e corpos d'água mascarados pela camada \textit{Scene Classification Layer} (SCL) da cena pré-fogo. Para cada par consecutivo de passagens (pré e pós-evento), calcularam-se os índices espectrais NDVI~\cite{rouse1974} e NBR~\cite{key2006} da data posterior e suas quedas temporais ($\Delta\mathrm{NDVI}$ e $\Delta\mathrm{NBR}$), utilizados como atributos padronizados em um modelo de regressão logística~\cite{bishop2006} treinado por descida de gradiente em \textit{mini-batch} para classificar pixels queimados ($P > 0{,}5$). A união temporal das máscaras por área foi então agrupada em componentes conexos (vizinhança de oito células) e filtrada por validação cruzada com focos de calor dos sensores VIIRS~\cite{schroeder2014}, mantendo-se exclusivamente as manchas com ao menos um foco a até 375~m de seus limites, o que reduziu erros de comissão e consolidou a verdade de campo ($\mathcal{A}_{\text{ref}}$) para a parametrização.
+
+\subsection{Eventos de fogo}
+
+A representação geoespacial dinâmica de incêndios e queimadas é obtida por meio da agregação espaço-temporal de detecções pontuais de focos de calor, gerando os denominados eventos de fogo. Essa abordagem é implementada via metodologia computacional DescrEVE Fogo (\textit{Descrição de Eventos de Fogo}), desenvolvida em Python no âmbito do Programa Queimadas do INPE~\cite{bernini2026}, em alinhamento à demanda por ferramentas de monitoramento contínuo prevista na Política Nacional de Manejo Integrado do Fogo (PNMIF, Lei nº 14.944/2024). Ao consolidar focos isolados em polígonos, o modelo permite extrair atributos que auxiliam no planejamento, em relatórios operacionais e no acompanhamento da expansão do fogo, como área afetada, datas de início e fim, duração e persistência.
+
+O fluxo de geração dos eventos no DescrEVE, ilustrado na Figura~\ref{fig:fluxo_eventos}, opera em etapas sucessivas: primeiramente, aplica-se um \textit{buffer} quadrado parametrizado por raio ao redor de cada foco de calor para compor os eventos diários ($t_0$). Em seguida, realiza-se a integração temporal entre os eventos diários ($t_0$) e os eventos acumulados até o dia anterior ($t_0 - 1$) dentro da janela temporal parametrizada (7 dias), caso ocorra sobreposição espacial, os polígonos são agrupados, do contrário, consolidam-se como eventos finais isolados.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.9\linewidth]{eventos.jpg}
+    \caption{Fluxo de processamento dos eventos de fogo no \textit{framework} DescrEVE: dos focos pontuais GOES-16 aos eventos finais agregados no espaço e no tempo.}
+    \label{fig:fluxo_eventos}
+\end{figure}
+
+A metodologia é aplicável a diferentes satélites, desde que o raio do \textit{buffer} seja parametrizado de acordo com a resolução espacial do canal termal do sensor, compensando distorções de projeção e visada. No padrão operacional do DescrEVE para o satélite GOES, adota-se um \textit{buffer} quadrado com raio de 1300~m e janela temporal de sete dias.
+
+A escolha dos parâmetros de agregação, especialmente o raio, impacta diretamente a definição geográfica e a acurácia dos atributos estimados. Um raio subdimensionado induz à fragmentação excessiva, dividindo um mesmo incêndio contínuo em múltiplos eventos isolados e subestimando tanto a área queimada quanto a duração real do fogo. Por outro lado, um raio superdimensionado provoca agregação demasiada, gerando agrupamentos artificiais que majoram a área afetada e a duração, além de reduzirem indevidamente a contagem de eventos. Assim, a parametrização criteriosa do raio, sem depender exclusivamente de empirismo ou conhecimento prévio, busca o equilíbrio entre evitar fragmentação e mitigar a superestimação espacial, justificando o uso do AG.
+
+\subsection{Algoritmo genético}
+
+Neste trabalho, o AG foi empregado para otimizar o raio de agrupamento espacial dos eventos de fogo. O indivíduo (cromossomo) foi estruturado utilizando uma codificação binária de 9 bits, mapeada para o espaço de busca contínuo entre 800 m e 1500 m. Essa representação garantiu uma resolução de busca de aproximadamente 1,37 m por variação de bit. O algoritmo foi configurado com uma população de 100 indivíduos e evoluído ao longo de 1000 gerações. Na etapa de reprodução, utilizou-se o método de seleção por roleta ~\cite{goldberg1989} sem elitismo, seguido de cruzamento de um ponto (com corte na metade do cromossomo) e uma taxa de mutação de 1\%. 
+
+A função de aptidão ($fitness$) tem múltiplos objetivos: maximizar a área de intersecção com as cicatrizes de queimadas e minimizar a fragmentação excessiva, ou seja, o número de eventos, que indica pouca agragação geralmente resultante de raios subdimensionados dos eventos resultando em eventos isolados para cada foco em localizações distintas, o que não corrobora em uma boa representação geoespacial.
+
+A concordância espacial foi quantificada por meio do coeficiente de Dice ~\cite{dice1945}, equivalente ao $F_1$-Score, expresso pela média harmônica entre Precisão ($P$) e Recall ($R$), $\mathcal{A}_{\text{ref}}$ são as geométrias obtidas a partir do mapeamento de cicatrizes:
+
+$$\text{P} = \frac{\text{Área}(\mathcal{A}_{\text{eventos}} \cap \mathcal{A}_{\text{ref}})}{\text{Área}(\mathcal{A}_{\text{eventos}})}, \quad \text{R} = \frac{\text{Área}(\mathcal{A}_{\text{eventos}} \cap \mathcal{A}_{\text{ref}})}{\text{Área}(\mathcal{A}_{\text{ref}})}$$
+
+A penalidade de fragmentação foi normalizada pelo pior cenário de dispersão, os eventos são bufferes isolados em cada localização distinta de focos, observado ($N_{\text{máx}} = 442$ eventos para o conjunto de treino e $312$ para a validação):
+
+$$\mathcal{P}_{\text{eventos}} = \min\left(\frac{N_{\text{eventos}}}{N_{\text{máx}}}, 1{,}0\right)$$
+
+A função objetivo linear ($\mathcal{S}$) foi definida:
+
+$$\mathcal{S} = w_{\text{área}}  F_1 - w_{\text{eventos}} \mathcal{P}_{\text{eventos}},$$
+
+\noindent na qual os pesos foram arbitrados $w_{\text{área}} = 2$ e $w_{\text{eventos}} = 0{,}5$ sendo prioridade a cobertura de área. Para melhor diferenciar indivíduos com desempenhos próximos durante a convergência, aplicou-se um escalonamento exponencial, garantindo aumento na sensibilidade às pequenas variações de $\mathcal{S}$, logo, a aptidão final a ser maximizada pelo algoritmo é:
+
+\begin{equation}
+    fitness = \exp(6 \cdot \mathcal{S}).
+    \label{fitness}
+\end{equation}
+
+
+Para avaliar a robustez da convergência do raio ótimo e mitigar o risco de estagnação em ótimos locais, o experimento foi executado em 10 rodadas independentes com sementes aleatórias distintas.
+
+\section{Resultados e discussões}
+
+O uso de AG demonstrou eficácia na otimização paramétrica, estabelecendo um novo raio ideal para a agregação de eventos de fogo GOES. A evolução do processo de ajuste pode ser acompanhada nas Figuras \ref{fig:convergence_fob}, \ref{fig:convergence_raio}.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.85\linewidth]{grafico_convergencia_loss_detalhado.png}
+    \caption{a) Convergência do fitness para o treinamento b) para validação.}
+    %\vspace{6pt}
+    \label{fig:convergence_fob}
+\end{figure}
+
+Ao longo das 1000 gerações avaliadas, a curva de validação manteve-se estável, acompanhando a rápida estabilização inicial observada no treinamento, sem indícios de degradação da performance ou sobreajuste (overfitting).  A robustez do método foi validada pela execução de 10 rodadas independentes, nas quais o raio ótimo médio estabilizou-se em 1154,24 $\pm$ 5,05 m, atingindo o melhor valor global de 1150,7 m em múltiplas inicializações. O algoritmo demonstrou notável consistência estrutural na agregação espacial: independentemente da semente (seed) utilizada, todas as rodadas convergiram para um cenário de fragmentação idêntico, gerando exatos 28 eventos no treinamento e 30 na validação. As métricas de desempenho também apresentaram alta estabilidade, com o valor médio da ($fitness$) [eq.\ref{fitness}] atingindo 216,02 $\pm$ 0,46 no treino e 215,78 $\pm$ 1,43 na validação. 
+
+Esse comportamento de generalização evidencia que o treinamento garantiu, de forma confiável, a parametrização para diferentes regiões, o que era esperado, visto a consistência espacial das áreas de estudo e ao fato de serem todos eventos de fogo GOES que implica em preservação de parâmetros. E observado o platô consolidado, uma métrica de estagnação da aptidão média, um indicativo de que o algoritmo alcançou a convergência para um ótimo local adequado, limitando a necessidade de execuções futuras. Que é evidênciado a partide de 300-400 gerações.
+
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[width=0.55\linewidth]{evolu_raio.png}
+    \caption{a) Evolução dos indivíduos a cada época.}
+
+    \label{fig:convergence_raio}
+\end{figure}
+
+A dinâmica de busca espacial é detalhada na Figura \ref{fig:convergence_raio}, evidenciando a convergência para o melhor raio com baixas oscilações a partir de, aproximadamente, 200 gerações. O raio médio apresentou uma variação de apenas 5,05 m em relação ao melhor valor global encontrado (1150,7 m). A reduzida variância intergeracional na fase final de busca confirma a alta capacidade de convergência do algoritmo para a solução ótima. O impacto geoespacial desse ajuste é ilustrado na Figura \ref{fig:resuleventos}.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.75\linewidth]{cicatriz_evento_otimizada.png}
+    \caption{Eventos e cicatrizes: a) área de validação b) área de treino e eventos padrão do DescrEVE.}
+    
+    
+    \label{fig:resuleventos}
+\end{figure}
+
+Visualmente, constata-se a sólida cobertura das cicatrizes de referência pelos eventos de fogo gerados. Ao comparar o raio ótimo com o padrão (1300 m) previamente adotado pela metodologia DescrEVE, observa-se ganho na mitigação da superestimação, conforme sintetizado na Tabela~\ref{tab:comparativo_controle_ag}. Considerando o conjunto de treinamento, cuja área de referência é de 1175,18 km², o cenário padrão (1300 m) gerou 23 eventos que totalizaram uma área de 2281,98 km². Em contrapartida, a utilização do raio otimizado (1150,7 m) resultou na formação de 28 eventos mais coesos, com área total de 2121,77 km², reduzindo em 7,02\% o superdimensionamento dos polígonos.
+
+\begin{table}[h]
+    \centering
+    \caption{Comparação espacial no conjunto de treinamento (máscara de referência de 1175,18~km²): padrão DescrEVE vs. raio otimizado pelo AG.}
+    \label{tab:comparativo_controle_ag}
+    \begin{tabular}{|l|c|c|c|}
+        \hline
+        \textbf{Métrica} & \textbf{Padrão (1300~m)} & \textbf{Otimizado (1150,7~m)} & \textbf{Variação} \\
+        \hline
+        Número de eventos & 23 & 28 & $+5$ \\
+        Área total dos eventos (km²) & 2281,98 & 2121,77 & $-7{,}02\%$ \\
+        Área supervalorada / FP (km²) & 1489,73 & 1357,03 & $-8{,}91\%$ \\
+        Cobertura da máscara / Recall (\%) & 67,42 & 65,07 & $-2{,}35$ p.p. \\
+        Precisão espacial (\%) & 34,72 & 36,04 & $+1{,}32$ p.p. \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Essa compactação espacial eliminou 132,70 km² de áreas supervaloradas, equivalendo a uma redução de 8,9\% no ruído espacial do modelo. Embora essa diminuição do raio tenha acarretado uma leve queda de 2,35 p.p na cobertura real da máscara (Recall, que passou de 67,42\% para 65,07\%), o balanço final se mostrou altamente vantajoso. A precisão espacial aumentou em 1,32 pontos percentuais (atingindo 36,04\%), demonstrando que o algoritmo genético conseguiu diminuir consideravelmente as áreas falsas nas bordas dos eventos com o mínimo de prejuízo à detecção das cicatrizes.
+
+\section{Conclusões}
+
+O presente trabalho apresentou uma abordagem baseada em Algoritmo Genético para a otimização da agregação espacial de eventos de fogo do DescrEVE. Como referência espacial para treinamento e validação, utilizaram-se máscaras de cicatrizes de queimada mapeadas por regressão logística a partir das variáveis $\mathrm{NDVI}$, $\Delta\mathrm{NDVI}$, $\mathrm{NBR}$ e $\Delta\mathrm{NBR}$ em duas áreas do Pantanal no período de 03/08/2024 a 04/09/2024, as quais também viabilizaram a avaliação quantitativa dos eventos gerados.
+
+A aplicação do AG mostrou-se eficaz para determinar de forma automatizada o raio do \textit{buffer} espacial para focos GOES-16, reduzindo a dependência de conhecimentos empíricos prévios sobre a região ou o sensor. O método apresentou alta estabilidade em múltiplas execuções independentes (raio médio de 1154,24~$\pm$~5,05~m e melhor solução global de 1150,7~m, frente aos 1300~m do padrão operacional), promovendo uma redução de 8,91\% (132,70~km²) nas áreas superestimadas e aumento de 1,32 pontos percentuais na precisão espacial, com perda reduzida de cobertura (2,35~p.p. no \textit{recall}).
+
+Como trabalhos futuros, pretende-se expandir a parametrização via AG para cenários de maior abrangência espaço-temporal e distintos biomas, incorporando novas restrições à função objetivo e avaliando a otimização conjunta de outros parâmetros do modelo, como a janela temporal de agregação e a geometria do \textit{buffer}.
+
+%\bibliographystyle{sbc}
+\bibliographystyle{abntex2-num}
+\bibliography{sbc-template}
+
+\end{document}

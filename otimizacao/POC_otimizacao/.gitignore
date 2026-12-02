@@ -1,0 +1,12 @@
+.env
+env/
+venv/
+*.pyc
+__pycache__/
+Services_Descreve/
+Service_Descreve/
+*.tif
+*.zip
+
+/Biomas_250mil
+/BannerS&B

@@ -1,0 +1,85 @@
+\providecommand{\abntreprintinfo}[1]{%
+ \citeonline{#1}}
+\begin{thebibliography}{}
+\providecommand{\abntrefinfo}[3]{}
+\providecommand{\abntbstabout}[1]{}
+\abntbstabout{v-1.9.7 }
+
+\bibitem{belem2026}
+\abntrefinfo{Bel{\'e}m et al.}{BEL{\'E}M et al.}{2026}
+{BEL{\'E}M, L. B.~C. et al. Dry--hot compound events driving the 2024 {Pantanal} wildfires.
+\textbf{International Journal of Climatology}, v.~46, n.~6, p. e70312, 2026.}
+
+\bibitem{inpe_queimadas}
+\abntrefinfo{{Instituto Nacional de Pesquisas Espaciais (INPE)}}{{Instituto Nacional de Pesquisas Espaciais (INPE)}}{2026}
+{{Instituto Nacional de Pesquisas Espaciais (INPE)}. \textbf{Programa Queimadas: focos de calor mensais do {Brasil}}. 2026. \url{https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/mensal/Brasil/}.
+Acesso em: 28 out. 2026.}
+
+\bibitem{artes2019}
+\abntrefinfo{Art{\'e}s et al.}{ART{\'E}S et al.}{2019}
+{ART{\'E}S, T. et al. A global wildfire dataset for the analysis of fire regimes and fire behaviour.
+\textbf{Scientific Data}, v.~6, n.~1, p.~296, 2019.}
+
+\bibitem{bernini2026}
+\abntrefinfo{Bernini et al.}{BERNINI et al.}{2026}
+{BERNINI, H. et al. Modeling multi-sensor daily fire events in {Brazil}: The {DescrEVE} relational framework for wildfire monitoring.
+\textbf{Remote Sensing}, v.~18, p.~606, 2026.}
+
+\bibitem{padilla2014}
+\abntrefinfo{Padilla, Stehman e Chuvieco}{PADILLA; STEHMAN; CHUVIECO}{2014}
+{PADILLA, M.; STEHMAN, S.~V.; CHUVIECO, E. Validation of the 2008 {MODIS-MCD45} global burned area product using stratified random sampling.
+\textbf{Remote Sensing of Environment}, v.~144, p. 187--196, 2014.}
+
+\bibitem{math10030300}
+\abntrefinfo{Pereira et al.}{PEREIRA et al.}{2022}
+{PEREIRA, J. et al. A review of genetic algorithm approaches for wildfire spread prediction calibration.
+\textbf{Mathematics}, v.~10, n.~3, 2022.
+ISSN 2227-7390.
+Dispon{\'\i}vel em: \url{https://www.mdpi.com/2227-7390/10/3/300}.}
+
+\bibitem{goldberg1989}
+\abntrefinfo{Goldberg}{GOLDBERG}{1989}
+{GOLDBERG, D.~E. \textbf{Genetic Algorithms in Search, Optimization, and Machine Learning}. Reading, MA: Addison-Wesley, 1989.}
+
+\bibitem{koutsias2000}
+\abntrefinfo{Koutsias e Karteris}{KOUTSIAS; KARTERIS}{2000}
+{KOUTSIAS, N.; KARTERIS, M. Burned area mapping using logistic regression modeling of a single post-fire {Landsat-5 Thematic Mapper} image.
+\textbf{International Journal of Remote Sensing}, v.~21, n.~4, p. 673--687, 2000.}
+
+\bibitem{key2006}
+\abntrefinfo{Key e Benson}{KEY; BENSON}{2006}
+{KEY, C.~H.; BENSON, N.~C. Landscape assessment ({LA}): sampling and analysis methods. In:  LUTES, D.~C. et al. (Ed.). \textbf{{FIREMON}: Fire Effects Monitoring and Inventory System}. Fort Collins, CO: USDA Forest Service, Rocky Mountain Research Station, 2006,  (General Technical Report RMRS-GTR-164-CD). p. LA--1--LA--55.}
+
+\bibitem{rouse1974}
+\abntrefinfo{Rouse et al.}{ROUSE et al.}{1974}
+{ROUSE, J.~W. et al. Monitoring vegetation systems in the {Great Plains} with {ERTS}. In:  \textbf{Third Earth Resources Technology Satellite-1 Symposium}. Washington, DC: NASA, 1974.  (NASA SP-351, v.~1), p. 309--317.}
+
+\bibitem{mainknorn2017}
+\abntrefinfo{Main-Knorn et al.}{MAIN-KNORN et al.}{2017}
+{MAIN-KNORN, M. et al. {Sen2Cor} for {Sentinel-2}. In:  \textbf{Image and Signal Processing for Remote Sensing XXIII}. [S.l.: s.n.], 2017.  (Proceedings of SPIE, v. 10427), p. 1042704.}
+
+\bibitem{dados_sentinel}
+\abntrefinfo{Espaciais}{ESPACIAIS}{2026}
+{ESPACIAIS, I.~N. de P. \textbf{Sentinel-2 - Level-2A - Cloud Optimized GeoTIFF}. 2026. \url{https://data.inpe.br/stac/browser/collections/S2_L2A-1}.
+Acesso em: 28 out. 2026.}
+
+\bibitem{ferreira2020}
+\abntrefinfo{Ferreira et al.}{FERREIRA et al.}{2020}
+{FERREIRA, K.~R. et al. Earth observation data cubes for {Brazil}: Requirements, methodology and products.
+\textbf{Remote Sensing}, v.~12, n.~24, p.~4033, 2020.}
+
+\bibitem{bishop2006}
+\abntrefinfo{Bishop}{BISHOP}{2006}
+{BISHOP, C.~M. \textbf{Pattern Recognition and Machine Learning}. New York: Springer, 2006.}
+
+\bibitem{schroeder2014}
+\abntrefinfo{Schroeder et al.}{SCHROEDER et al.}{2014}
+{SCHROEDER, W. et al. The new {VIIRS} 375 m active fire detection data product: Algorithm description and initial assessment.
+\textbf{Remote Sensing of Environment}, v.~143, p. 85--96, 2014.}
+
+\bibitem{dice1945}
+\abntrefinfo{Dice}{DICE}{1945}
+{DICE, L.~R. Measures of the amount of ecologic association between species.
+\textbf{Ecology}, v.~26, n.~3, p. 297--302, 1945.}
+
+\end{thebibliography}

@@ -1,0 +1,768 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% ---------- Tema e Pacotes ----------
+\usetheme[progressbar=frametitle, numbering=fraction, block=fill]{metropolis}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+
+% ---------- Paleta PPGCAP-INPE (Azul Institucional + Laranja Queimadas) ----------
+\definecolor{INPEBlueDark}{HTML}{0B2E59}    % Azul marinho profundo (estruturas/títulos)
+\definecolor{INPEBlue}{HTML}{1B5E9E}        % Azul institucional INPE
+\definecolor{INPEBlueLight}{HTML}{EAF2F8}   % Azul muito claro (fundo de blocos)
+\definecolor{FireOrange}{HTML}{E07A16}      % Laranja Queimadas (destaques/progresso)
+\definecolor{FireOrangeDark}{HTML}{C44D1B}  % Laranja queimado (alertas)
+\definecolor{FireOrangeLight}{HTML}{FDF2E9} % Laranja bem claro (fundo de destaque)
+\definecolor{TextDark}{HTML}{1F2933}        % Cinza chumbo para leitura confortável
+
+\setbeamercolor{normal text}{fg=TextDark, bg=white}
+\setbeamercolor{palette primary}{bg=INPEBlueDark, fg=white}
+\setbeamercolor{frametitle}{bg=INPEBlueDark, fg=white}
+\setbeamercolor{title separator}{fg=FireOrange}
+\setbeamercolor{progress bar}{fg=FireOrange, bg=INPEBlue!35}
+\setbeamercolor{alerted text}{fg=FireOrangeDark}
+\setbeamercolor{example text}{fg=INPEBlue}
+\setbeamercolor{structure}{fg=INPEBlue}
+\setbeamercolor{item}{fg=FireOrange}
+\setbeamercolor{subitem}{fg=INPEBlue}
+
+\setbeamercolor{block title}{bg=INPEBlue, fg=white}
+\setbeamercolor{block body}{bg=INPEBlueLight, fg=TextDark}
+\setbeamercolor{block title alerted}{bg=FireOrange, fg=white}
+\setbeamercolor{block body alerted}{bg=FireOrangeLight, fg=TextDark}
+\setbeamercolor{block title example}{bg=INPEBlueDark, fg=white}
+\setbeamercolor{block body example}{bg=INPEBlueLight, fg=TextDark}
+
+% ---------- Rodapé limpo com identidade PPGCAP-INPE ----------
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth, ht=2.5ex, dp=1.0ex, leftskip=1.2em, rightskip=1.2em]{frametitle}%
+    \usebeamerfont{footline}%
+    \textcolor{FireOrange}{\textbf{PPGCAP--INPE}} \textcolor{white!75}{|} \textcolor{white!90}{Parametrização de Eventos de Fogo via AG — Pantanal 2024}%
+    \hfill%
+    \textcolor{white}{\insertframenumber\,/\,\inserttotalframenumber}%
+  \end{beamercolorbox}%
+}
+
+% ---------- Metadados da Capa ----------
+\title{Uso de Algoritmo Genético na Parametrização de Eventos de Fogo}
+\subtitle{Um estudo de caso no Pantanal em 2024}
+\author{William M. S. S. Silva}
+\institute{Programa de Pós-Graduação em Computação Aplicada (PPGCAP)\\Instituto Nacional de Pesquisas Espaciais (INPE) — \texttt{william.silva@inpe.br}}
+\date{Métodos de Otimização • 2026}
+
+% Caixas de destaque reutilizáveis
+\newcommand{\kpi}[3]{%
+  \begin{beamercolorbox}[rounded=true, shadow=false, sep=4.5pt, wd=\linewidth]{#1}
+    \centering
+    {\large\bfseries #2}\\[1pt]
+    {\scriptsize #3}
+  \end{beamercolorbox}%
+}
+
+\begin{document}
+
+% =====================================================================
+% FRAME 1: CAPA CUSTOMIZADA (AZUL INPE + LARANJA QUEIMADAS)
+% =====================================================================
+{\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture, overlay]
+    % Faixa superior azul escuro + filete laranja
+    \fill[INPEBlueDark] (current page.north west) rectangle ([yshift=-0.45cm]current page.north east);
+    \fill[FireOrange] ([yshift=-0.45cm]current page.north west) rectangle ([yshift=-0.56cm]current page.north east);
+    % Logo INPE Programa Queimadas no canto inferior direito
+    \node[anchor=south east, xshift=-0.9cm, yshift=0.65cm] at (current page.south east) {%
+      \includegraphics[height=1.25cm]{LogoINPEQmdMed.png}%
+    };
+  \end{tikzpicture}
+
+  \vspace{0.2cm}
+  {\LARGE\bfseries\textcolor{INPEBlueDark}{Uso de algoritmo genético na parametrização de Eventos de Fogo}\par}
+  \vspace{0.2cm}
+  {\large\textcolor{INPEBlue}{Um estudo de caso no Pantanal em 2024}\par}
+  \vspace{0.3cm}
+  \textcolor{FireOrange}{\rule{\linewidth}{1.6pt}}
+  \vspace{0.3cm}
+
+  {\normalsize\bfseries William M. S. S. Silva\par}
+  \vspace{0.12cm}
+  {\small\textcolor{TextDark!85}{Programa de Pós-Graduação em Computação Aplicada (PPGCAP)}\par}
+  {\small\textcolor{TextDark!85}{Instituto Nacional de Pesquisas Espaciais (INPE)}\par}
+  {\footnotesize\textcolor{INPEBlue}{\texttt{william.silva@inpe.br}}\par}
+  \vspace{0.2cm}
+  {\footnotesize\textcolor{FireOrangeDark}{\textbf{Métodos de Otimização}} \textcolor{TextDark!60}{|} \textcolor{TextDark!75}{2026}\par}
+\end{frame}}
+
+% =====================================================================
+% FRAME 2: ROTEIRO
+% =====================================================================
+\begin{frame}{Roteiro da Apresentação}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{1. Contexto e Objetivo}
+        \small Monitoramento de fogo no Pantanal (2024), limitações de focos pontuais e motivação para otimização.
+      \end{block}
+      \vspace{0.2cm}
+      \begin{block}{2. Dados e Cicatrizes de Referência}
+        \small Recorte espaço-temporal, focos GOES-16 e máscaras Sentinel-2/VIIRS.
+      \end{block}
+      \vspace{0.2cm}
+      \begin{block}{3. Modelo de Eventos de Fogo}
+        \small Fluxo DescrEVE e o dilema da parametrização do raio espacial.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{4. Otimização via Algoritmo Genético}
+        \small Representação cromossômica, operadores e função de aptidão multiobjetivo.
+      \end{alertblock}
+      \vspace{0.2cm}
+      \begin{alertblock}{5. Resultados e Conclusões}
+        \small Convergência em 10 rodadas, validação espacial, ganho frente ao padrão (1300~m) e trabalhos futuros.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+% FRAME 3: CONTEXTO E MOTIVAÇÃO
+% =====================================================================
+\begin{frame}{Contexto e Motivação}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.55\textwidth}
+      \small
+      \begin{itemize}
+        \item \textbf{Pantanal em 2024:} seca mais severa desde 1980, com temporada de fogo antecipada para junho e extensas áreas queimadas.~\cite{belem2026} PNMIF — Lei nº 14.944/2024 reforça monitoramento.
+        \vspace{0.2cm}
+        \item \textbf{Limitação dos focos pontuais:} um mesmo incêndio gera dezenas ou centenas de focos ao longo de dias, dificultando análises de extensão e duração.
+        \vspace{0.2cm}
+        % imagem de aglutinados de focos
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{alertblock}{Problema Central}
+        \footnotesize
+        No DescrEVE, o raio do \textit{buffer} espacial costuma ser definido de forma \textbf{empírica por especialistas} (ex.: \textbf{1300~m} para o GOES-16).\\[4pt]
+        \textbf{Questão:} \textit{É possível parametrizar esse raio com menor dependência de conhecimento prévio?}
+      \end{alertblock}
+      \vspace{0.15cm}
+      \begin{block}{Solução Proposta}
+        \footnotesize
+        Empregar um \textbf{Algoritmo Genético (AG)} para otimizar o raio de agregação usando cicatrizes de queimada como referência espacial.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+% FRAME 4: OBJETIVO E ESCOPO DO ESTUDO
+% =====================================================================
+\begin{frame}{Objetivo e Escopo do Estudo}
+  \begin{block}{Objetivo Geral}
+    Otimizar, por meio de um \textbf{AG}, o raio de \textit{buffer} espacial dos eventos de fogo do satélite \textbf{GOES-16} do DescrEVE, maximizando a concordância espacial com cicatrizes de referência e mitigando a fragmentação excessiva.
+  \end{block}
+
+  \vspace{0.25cm}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      \kpi{block body}{03/08 a 04/09/2024}{Período analisado no Pantanal}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \kpi{block body alerted}{Área 2 $\rightarrow$ Área 1}{Treino em uma região e validação em outra}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \kpi{block body}{11.539 focos}{Detecções GOES-16 analisadas}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.35cm}
+  \footnotesize
+  \textcolor{INPEBlueDark}{\textbf{Nota de colaboração:}} trabalho desenvolvido no âmbito do Programa Queimadas (classificação das cicatrizes de referência por Matheus Venancio; submetido ao SBSR 2027). O foco desta apresentação é a \textbf{parametrização espacial via AG}.
+\end{frame}
+
+% =====================================================================
+% FRAME 5: DADOS E ÁREAS DE ESTUDO (MAPA BRASIL/PANTANAL + ZOOM RECORTE)
+% =====================================================================
+\begin{frame}{Dados e Áreas de Estudo (Pantanal — 2024)}
+  \centering
+  \begin{tikzpicture}[remember picture]
+    % Mapa de localização (Brasil + Bioma Pantanal) à esquerda
+    \node[anchor=west, inner sep=0pt] (loc) at (0,0) {%
+      \includegraphics[height=4.35cm]{mapa_localizacao_pantanal.png}%
+    };
+
+    % Recorte ampliado (Área 1 e Área 2) à direita
+    \node[
+      anchor=west, inner sep=2pt,
+      draw=FireOrange, line width=1.1pt, rounded corners=2pt, fill=white
+    ] (zoom) at (5.35, 0) {%
+      \includegraphics[width=8.35cm, height=4.45cm, keepaspectratio]{../artigo/cicatrizes_focos_pantanal.png}%
+    };
+
+    \path (loc.south west) -- (loc.south east) coordinate[pos=0.5215] (bx);
+    \path (loc.south west) -- (loc.north west) coordinate[pos=0.3911] (bytop) coordinate[pos=0.3390] (bybot);
+    \coordinate (boxTR) at (bx |- bytop);
+    \coordinate (boxBR) at (bx |- bybot);
+
+    % Leque translúcido e linhas tracejadas conectando o recorte ao zoom
+    \fill[FireOrange, opacity=0.10] (boxTR) -- (zoom.north west) -- (zoom.south west) -- (boxBR) -- cycle;
+    \draw[FireOrangeDark, dashed, line width=1.0pt] (boxTR) -- (zoom.north west);
+    \draw[FireOrangeDark, dashed, line width=1.0pt] (boxBR) -- (zoom.south west);
+
+    % Legendas discretas sob cada mapa
+    \node[below=2pt of loc, font=\scriptsize, text=INPEBlueDark] {\textbf{Bioma Pantanal} (IBGE 1:250.000)};
+    \node[below=2pt of zoom, font=\scriptsize, text=INPEBlueDark] {\textbf{Ampliação do recorte:} Área 1 (validação) e Área 2 (treino) — S2 + VIIRS};
+  \end{tikzpicture}
+
+  \vspace{0.18cm}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Área 2 — Treinamento do AG}
+        \scriptsize
+        \textbf{7.211} focos GOES-16 \ |\  Máscara: \textbf{1.175,18~km²} \ |\  $56{,}65^\circ$--$55{,}49^\circ$ O; $20{,}28^\circ$--$19{,}37^\circ$ S
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{alertblock}{Área 1 — Validação Espacial}
+        \scriptsize
+        \textbf{4.328} focos GOES-16 \ |\  Máscara: \textbf{648,07~km²} \ |\  $57{,}62^\circ$--$56{,}62^\circ$ O; $19{,}80^\circ$--$18{,}15^\circ$ S
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+% FRAME 6: MAPEAMENTO DAS CICATRIZES DE REFERÊNCIA
+% =====================================================================
+\begin{frame}{Mapeamento das Cicatrizes de Referência ($\mathcal{A}_{\text{ref}}$)}
+  \vspace{0.15cm}
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.38cm,
+    box/.style={
+      rectangle, rounded corners=4pt, draw=INPEBlue, line width=1pt,
+      fill=INPEBlueLight, text width=2.95cm, minimum height=2.55cm,
+      align=center, font=\footnotesize
+    },
+    abox/.style={
+      rectangle, rounded corners=4pt, draw=FireOrange, line width=1.2pt,
+      fill=FireOrangeLight, text width=2.95cm, minimum height=2.55cm,
+      align=center, font=\footnotesize
+    },
+    arr/.style={-{Stealth[length=2.8mm]}, line width=1.4pt, draw=FireOrange}
+  ]
+    \node[box] (s1) {\textbf{\textcolor{INPEBlueDark}{1. Imagens S2 L2A}}\\[5pt]
+      BDC/STAC (INPE)\\
+      Nuvens $< 20\%$\\
+      Água mascarada via SCL pré-fogo};
+    \node[box, right=of s1] (s2) {\textbf{\textcolor{INPEBlueDark}{2. Índices Espectrais}}\\[5pt]
+      Pares pré e pós-fogo:\\
+      $\mathrm{NDVI}$, $\mathrm{NBR}$,\\
+      $\Delta\mathrm{NDVI}$ e $\Delta\mathrm{NBR}$};
+    \node[box, right=of s2] (s3) {\textbf{\textcolor{INPEBlueDark}{3. Regressão\\Logística}\\[3pt]
+    }Treino via mini-batch\\};
+    \node[abox, right=of s3] (s4) {\textbf{\textcolor{FireOrangeDark}{4. Filtro VIIRS}}\\[5pt]
+      Foco a $\le 375$~m\\
+      $\Rightarrow$ Máscara $\mathcal{A}_{\text{ref}}$};
+
+    \draw[arr] (s1) -- (s2);
+    \draw[arr] (s2) -- (s3);
+    \draw[arr] (s3) -- (s4);
+  \end{tikzpicture}
+
+  \vspace{0.45cm}
+  \begin{block}{Papel no Experimento}
+    \small A filtragem cruzada com focos VIIRS (375~m) elimina falsos positivos de cicatrizes antigas ou alterações fenológicas, consolidando uma \textbf{verdade de campo confiável} ($\mathcal{A}_{\text{ref}}$) para treinar e validar o AG.
+  \end{block}
+\end{frame}
+
+% =====================================================================
+% FRAME 7: MODELO DE EVENTOS DE FOGO (DescrEVE — ANIMAÇÃO EM 4 ETAPAS)
+% =====================================================================
+\begin{frame}{Modelo de Eventos de Fogo (DescrEVE)}
+  \centering
+  \begin{tikzpicture}
+    \node[anchor=south west, inner sep=0pt] (img) at (0,0) {%
+      \includegraphics[width=0.90\linewidth, height=0.36\textheight, keepaspectratio]{../artigo/eventos.jpg}%
+    };
+    % Sistema normalizado (0,0) -> (1,1) sobre a imagem
+    \begin{scope}[x={(img.south east)}, y={(img.north west)}]
+      % Máscaras brancas que revelam progressivamente cada etapa (1 -> 4)
+      \only<1>{\fill[white] (0.224, -0.02) rectangle (1.01, 1.02);}
+      \only<2>{\fill[white] (0.476, -0.02) rectangle (1.01, 1.02);}
+      \only<3>{\fill[white] (0.716, -0.02) rectangle (1.01, 1.02);}
+
+      % Realce sutil em laranja na etapa ativa do momento
+      \only<1>{\draw[FireOrange, line width=1.4pt, rounded corners=3pt] (0.030, 0.01) rectangle (0.222, 0.99);}
+      \only<2>{\draw[FireOrange, line width=1.4pt, rounded corners=3pt] (0.285, 0.01) rectangle (0.474, 0.99);}
+      \only<3>{\draw[FireOrange, line width=1.4pt, rounded corners=3pt] (0.525, 0.01) rectangle (0.714, 0.99);}
+      \only<4>{\draw[FireOrange, line width=1.4pt, rounded corners=3pt] (0.768, 0.01) rectangle (0.955, 0.99);}
+    \end{scope}
+  \end{tikzpicture}
+
+  \vspace{0.1cm}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Fluxo de Agregação}
+        \footnotesize
+        \setlength{\itemsep}{2pt}
+        \begin{itemize}
+          \item<1-> \textbf{Focos ativos:} detecções pontuais GOES-16.
+          \item<2-> \textbf{Etapa espacial:} \textit{buffer} quadrado por foco $\rightarrow$ eventos diários ($t_0$).
+          \item<3-> \textbf{Etapa temporal:} sobreposição entre $t_0$ e acumulados até $t_0 - 1$ (janela de \textbf{7 dias}).
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \visible<4->{
+        \begin{alertblock}{Padrão Operacional (GOES-16)}
+          \footnotesize
+          \setlength{\itemsep}{2pt}
+          \begin{itemize}
+            \item Raio padrão: \textbf{1300~m} (\textit{buffer} quadrado), compensando resolução termal, projeção e visada.
+            \item Consolida eventos finais com atributos: \textbf{área afetada, início/fim, duração e persistência}.
+          \end{itemize}
+        \end{alertblock}
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+% FRAME 8: O DILEMA DA PARAMETRIZAÇÃO
+% =====================================================================
+\begin{frame}{Impacto do Raio: O Dilema da Parametrização}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Raio Subdimensionado (muito pequeno)}
+        \footnotesize
+        \setlength{\itemsep}{2pt}
+        \begin{itemize}
+          \item \textbf{Fragmentação excessiva:} um incêndio contínuo é quebrado em dezenas de microeventos.
+          \item Subestima a \textbf{área queimada} e a \textbf{duração real} do fogo.
+          \item Infla artificialmente a contagem de eventos.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Raio Superdimensionado (muito grande)}
+        \footnotesize
+        \setlength{\itemsep}{2pt}
+        \begin{itemize}
+          \item \textbf{Agregação demasiada:} coalescência artificial de frentes de fogo independentes.
+          \item \textbf{Majora} a área afetada (falsos positivos nas bordas) e a duração.
+          \item \textbf{Reduz} indevidamente a contagem de eventos.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.22cm}
+  \begin{columns}[c, onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[inner sep=1pt, draw=FireOrange, line width=0.9pt, rounded corners=2pt] (r1300) at (0,0) {%
+          \includegraphics[width=0.47\linewidth, height=2.25cm, keepaspectratio]{R1300QGOES.png}%
+        };
+        \node[inner sep=1pt, draw=INPEBlue, line width=0.9pt, rounded corners=2pt, right=0.18cm of r1300] (r900) {%
+          \includegraphics[width=0.47\linewidth, height=2.25cm, keepaspectratio]{R900QGOES.png}%
+        };
+        \node[below=1.5pt of r1300, font=\tiny, text=FireOrangeDark] {\textbf{1300~m:} maior coalescência};
+        \node[below=1.5pt of r900, font=\tiny, text=INPEBlueDark] {\textbf{900~m:} alta fragmentação};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{exampleblock}{Motivação para o AG}
+        \footnotesize
+        Encontrar o \textbf{ponto de equilíbrio} entre fidelidade espacial e coesão dos eventos sem depender exclusivamente de heurísticas manuais, em um problema sem expressão analítica derivável.
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+% FRAME 9: CONFIGURAÇÃO DO ALGORITMO GENÉTICO
+% =====================================================================
+\begin{frame}{Configuração do Algoritmo Genético (AG)}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.54\textwidth}
+      \begin{table}
+        \centering
+        \small
+        \renewcommand{\arraystretch}{1.2}
+        \begin{tabular}{ll}
+          \toprule
+          \textcolor{INPEBlueDark}{\textbf{Parâmetro}} & \textcolor{INPEBlueDark}{\textbf{Configuração Adotada}} \\
+          \midrule
+          Codificação & Binária de \textbf{9 bits} \\
+          Espaço de busca & Raio $r \in [800,\, 1500]$~m \\
+          Resolução & $\approx \mathbf{1{,}37}$~m por variação de bit \\
+          População & \textbf{100} indivíduos \\
+          Gerações & \textbf{1000} épocas \\
+          Seleção & \textbf{Roleta} (sem elitismo) \\
+          Cruzamento & 1 ponto (corte na metade) \\
+          Mutação & Probabilidade por bit ($p_m$) 1\% \\
+          Robustez & \textbf{10 rodadas} (\textit{seeds} distintas) \\
+          \bottomrule
+        \end{tabular}
+      \end{table}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \begin{alertblock}{Por que 10 rodadas independentes?}
+        \small Avaliar a \textbf{estabilidade da convergência} e mitigar dependência da inicialização estocástica.
+      \end{alertblock}
+      \vspace{0.2cm}
+      \begin{block}{Avaliação em Duas Regiões}
+        \small O AG evolui utilizando apenas a \textbf{Área 2 (treino)}. A cada geração, o melhor raio é avaliado na \textbf{Área 1 (validação)} para monitorar generalização e \textit{overfitting}.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+% FRAME 10: FUNÇÃO OBJETIVO MULTIOBJETIVO
+% =====================================================================
+\begin{frame}{Formulação da Função de Aptidão (\textit{Fitness})}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      \begin{block}{1. Concordância Espacial (Dice / $F_1$)}
+        \footnotesize
+        \[
+          P = \frac{\text{Área}(\mathcal{A}_{\text{ev}} \cap \mathcal{A}_{\text{ref}})}{\text{Área}(\mathcal{A}_{\text{ev}})}, \;\;
+          R = \frac{\text{Área}(\mathcal{A}_{\text{ev}} \cap \mathcal{A}_{\text{ref}})}{\text{Área}(\mathcal{A}_{\text{ref}})}
+        \]
+        \[
+          F_1 = \frac{2 \cdot P \cdot R}{P + R}
+        \]
+      \end{block}
+      \vspace{0.15cm}
+      \begin{block}{2. Penalidade de Fragmentação}
+        \footnotesize
+        \[
+          \mathcal{P}_{\text{ev}} = \min\!\left(\frac{N_{\text{eventos}}}{N_{\text{máx}}},\, 1{,}0\right)
+        \]
+        {\scriptsize $N_{\text{máx}} = 442$ (treino) e $312$ (validação) — pior caso de dispersão.}
+      \end{block}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{alertblock}{3. Função Multiobjetivo e Escalonamento}
+        \small
+        \[
+          \mathcal{S} = w_{\text{área}}\, F_1 - w_{\text{eventos}}\, \mathcal{P}_{\text{ev}}
+        \]
+        {\footnotesize Pesos adotados: $w_{\text{área}} = 2{,}0$ e $w_{\text{eventos}} = 0{,}5$ (prioridade à cobertura espacial).}
+        \vspace{0.2cm}
+        \[
+          \boxed{\,\text{fitness} = \exp(6 \cdot \mathcal{S})\,}
+        \]
+        \vspace{0.1cm}
+        {\footnotesize O escalonamento exponencial amplia a pressão seletiva na roleta entre soluções muito próximas durante a convergência.}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+% FRAME 11: PIPELINE EXPERIMENTAL INTEGRADO (FLUXO LIMPO EM 3 ETAPAS)
+% =====================================================================
+\begin{frame}{Pipeline Experimental Integrado}
+  \centering
+  \begin{tikzpicture}[
+    >=Stealth,
+    scale=0.87, transform shape,
+    inbox/.style={
+      rectangle, rounded corners=4pt, draw=INPEBlue, line width=1.05pt,
+      fill=INPEBlueLight, text width=2.25cm, minimum height=1.60cm,
+      align=center, font=\scriptsize, inner sep=4pt
+    },
+    invalbox/.style={
+      rectangle, rounded corners=4pt, draw=FireOrange, line width=1.05pt,
+      fill=FireOrangeLight, text width=2.25cm, minimum height=1.40cm,
+      align=center, font=\scriptsize, inner sep=4pt
+    },
+    agbox/.style={
+      rectangle, rounded corners=4pt, draw=INPEBlueDark, line width=1.05pt,
+      fill=white, text width=2.12cm, minimum height=1.22cm,
+      align=center, font=\scriptsize, inner sep=3.5pt
+    },
+    opsbox/.style={
+      rectangle, rounded corners=4pt, draw=INPEBlue, line width=1.0pt,
+      fill=INPEBlueLight!70, text width=4.65cm, minimum height=0.80cm,
+      align=center, font=\scriptsize, inner sep=4pt
+    },
+    valbox/.style={
+      rectangle, rounded corners=4pt, draw=FireOrange, line width=1.05pt,
+      fill=white, text width=3.15cm, minimum height=0.96cm,
+      align=center, font=\scriptsize, inner sep=4pt
+    },
+    outbox/.style={
+      rectangle, rounded corners=5pt, draw=FireOrangeDark, line width=1.3pt,
+      fill=FireOrangeLight, text width=2.25cm, minimum height=3.10cm,
+      align=center, font=\scriptsize, inner sep=5pt
+    },
+    tag/.style={
+      rectangle, rounded corners=2pt, fill=INPEBlueDark, text=white,
+      font=\scriptsize\bfseries, inner xsep=7pt, inner ysep=2.5pt
+    },
+    vtag/.style={
+      rectangle, rounded corners=2pt, fill=FireOrange, text=white,
+      font=\scriptsize\bfseries, inner xsep=6pt, inner ysep=2.5pt
+    },
+    bluearr/.style={->, line width=1.25pt, draw=INPEBlueDark, rounded corners=4pt},
+    orgarr/.style={->, line width=1.25pt, draw=FireOrangeDark, rounded corners=4pt},
+    lbl/.style={font=\tiny\bfseries, text=INPEBlueDark, fill=white, inner sep=1.5pt},
+    olbl/.style={font=\tiny\bfseries, text=FireOrangeDark, fill=white, inner sep=1.5pt}
+  ]
+
+    % -----------------------------------------------------------------
+    % ETAPA 1: ENTRADAS SEPARADAS POR REGIÃO (EPSG:5880)
+    % -----------------------------------------------------------------
+    \visible<1->{
+      \node[inbox] (in_tr) at (1.00, 4.45) {%
+        \textbf{\textcolor{INPEBlueDark}{Dados — Área 2\\(Treino)}}\\[4pt]
+        Focos GOES-16\\
+        Máscara $\mathcal{A}_{\text{ref}}^{\text{tr}}$\\[2pt]
+        {\tiny Recorte +50~m (EPSG:5880)}
+      };
+
+      \node[invalbox] (in_val) at (1.00, 0.82) {%
+        \textbf{\textcolor{FireOrangeDark}{Dados — Área 1\\(Validação)}}\\[3pt]
+        Focos GOES-16\\
+        Máscara $\mathcal{A}_{\text{ref}}^{\text{val}}$\\[2pt]
+        {\tiny Recorte +50~m (EPSG:5880)}
+      };
+    }
+
+    % -----------------------------------------------------------------
+    % ETAPA 2: LOOP EVOLUTIVO DO AG (3 PASSOS LINEARES + RETORNO LIMPO)
+    % -----------------------------------------------------------------
+    \visible<2->{
+      \draw[draw=INPEBlueDark, dashed, line width=1.15pt, fill=INPEBlueLight!22, rounded corners=6pt]
+        (3.00, 2.58) rectangle (11.90, 6.15);
+      \node[tag] at (7.45, 6.15) {Loop Evolutivo do AG — Área 2 (Treino) \;|\; 10 \textit{seeds} $\times$ 1000 gerações};
+
+      % Linha superior: 1 -> 2 -> 3 com setas largas e legíveis
+      \node[agbox] (p1) at (4.35, 4.82) {%
+        \textbf{\textcolor{INPEBlueDark}{1. População AG}}\\[2pt]
+        100 ind. (9 bits)\\
+        $r \in [800, 1500]$~m
+      };
+      \node[agbox] (p2) at (7.45, 4.82) {%
+        \textbf{\textcolor{INPEBlueDark}{2. Motor DescrEVE}}\\[2pt]
+        Eventos dia a dia\\
+        $(\mathcal{A}_{\text{ev}}, N_{\text{ev}})$ + \textit{cache}
+      };
+      \node[agbox] (p3) at (10.55, 4.82) {%
+        \textbf{\textcolor{INPEBlueDark}{3. Aptidão}}\\[2pt]
+        $\mathcal{A}_{\text{ev}}\!\cap\!\mathcal{A}_{\text{ref}}^{\text{tr}} \!\Rightarrow\! F_1, \mathcal{P}_{\text{ev}}$\\
+        $\text{fitness} = \exp(6\,\mathcal{S})$
+      };
+
+      % Barra de retorno centralizada e folgada entre p1 e p3
+      \node[opsbox] (p4) at (7.45, 3.20) {%
+        \textbf{\textcolor{INPEBlueDark}{4. Operadores Genéticos}}\\[1pt]
+        Roleta (sem elitismo) $\rightarrow$ Cruzamento (1 pt) $\rightarrow$ Mutação (1\%)
+      };
+
+      % Seta limpa da entrada de treino parando na borda do loop
+      \draw[bluearr] (in_tr.east) -- (3.00, 4.45);
+
+      % Setas internas do ciclo (retas, folgadas e sem curvas tortas)
+      \draw[bluearr] (p1.east) -- node[lbl, above=2pt] {raio $r$} (p2.west);
+      \draw[bluearr] (p2.east) -- node[lbl, above=2pt] {eventos} (p3.west);
+      \draw[bluearr] (p3.south) |- node[lbl, pos=0.28, right=3pt] {\textit{fitness}} (p4.east);
+      \draw[bluearr] (p4.west) -| node[lbl, pos=0.72, left=3pt] {nova ger.} (p1.south);
+    }
+
+    % -----------------------------------------------------------------
+    % ETAPA 3: VALIDAÇÃO PARALELA (ÁREA 1) + SAÍDAS FINAIS
+    % -----------------------------------------------------------------
+    \visible<3->{
+      \draw[draw=FireOrange, line width=1.10pt, fill=FireOrangeLight!38, rounded corners=6pt]
+        (3.00, -0.05) rectangle (11.90, 1.72);
+      \node[vtag] (vtag_node) at (7.45, 1.72) {Validação Independente — Área 1 (sem retroalimentação)};
+
+      \node[valbox] (v1) at (5.05, 0.72) {%
+        \textbf{\textcolor{FireOrangeDark}{DescrEVE (Área 1)}}\\[1pt]
+        Aplica melhor raio $r_g^*$ da geração
+      };
+      \node[valbox] (v2) at (9.85, 0.72) {%
+        \textbf{\textcolor{FireOrangeDark}{Avaliação de Generalização}}\\[1pt]
+        Compara com $\mathcal{A}_{\text{ref}}^{\text{val}}$ (monitora \textit{overfitting})
+      };
+
+      % Bloco de saídas finais à direita com corredor largo para as setas
+      \node[outbox] (out) at (14.00, 3.05) {%
+        \textbf{\textcolor{FireOrangeDark}{\footnotesize Saídas Finais}}\\[7pt]
+        \textbf{\textcolor{INPEBlueDark}{Raio Ótimo}}\\[1pt]
+        {\small\textbf{\textcolor{FireOrangeDark}{1150,7~m}}}\\[6pt]
+        Eventos \texttt{.geojson}\\
+        Curvas Tr vs. Val\\
+        Ganho vs. 1300~m
+      };
+
+      % Setas parando exatamente nas bordas externas do bloco de validação
+      \draw[orgarr] (in_val.east) -- (3.00, 0.82);
+      \draw[orgarr] (7.45, 2.58) -- node[olbl, right=4pt] {melhor raio $r_g^*$} (vtag_node.north);
+      \draw[orgarr] (v1.east) -- node[olbl, above=2pt] {eventos Val} (v2.west);
+
+      % Saídas conectando com entrada horizontal limpa no bloco final
+      \draw[bluearr] (11.90, 4.45) -- (12.32, 4.45) |- ([yshift=0.55cm]out.west);
+      \draw[orgarr] (11.90, 0.82) -- (12.32, 0.82) |- ([yshift=-0.55cm]out.west);
+    }
+  \end{tikzpicture}
+\end{frame}
+
+% =====================================================================
+% FRAME 12: RESULTADOS — CONVERGÊNCIA DO FITNESS
+% =====================================================================
+\begin{frame}{Resultados: Convergência da Aptidão (10 Rodadas)}
+  \centering
+  \includegraphics[width=0.94\linewidth, height=0.49\textheight, keepaspectratio]{../artigo/grafico_convergencia_loss_detalhado.png}
+
+  \vspace{0.12cm}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      \kpi{block body}{216,02 $\pm$ 0,46}{Fitness médio no Treino}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \kpi{block body alerted}{215,78 $\pm$ 1,43}{Fitness médio na Validação}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \kpi{block body}{28 / 30 eventos}{Idêntico nas 10 \textit{seeds} (Tr / Val)}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.12cm}
+  \footnotesize
+  \textcolor{INPEBlueDark}{\textbf{Estabilidade:}} validação acompanha o treino sem \textit{overfitting}; platô consolidado já a partir de \textbf{300--400 gerações}.
+\end{frame}
+
+% =====================================================================
+% FRAME 12: RESULTADOS — TRAJETÓRIA DO RAIO ÓTIMO
+% =====================================================================
+\begin{frame}{Resultados: Convergência do Raio Ótimo}
+  \begin{columns}[c, onlytextwidth]
+    \begin{column}{0.55\textwidth}
+      \centering
+      \includegraphics[width=\linewidth, height=0.72\textheight, keepaspectratio]{../artigo/evolu_raio.png}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \kpi{block body alerted}{1150,7~m}{Melhor raio global (múltiplas \textit{seeds})}
+      \vspace{0.14cm}
+      \kpi{block body}{1154,24 $\pm$ 5,05~m}{Raio ótimo médio nas 10 rodadas}
+      \vspace{0.14cm}
+      \begin{block}{Dinâmica de Busca}
+        \scriptsize
+        \begin{itemize}
+          \item Convergência rápida com baixas oscilações após \textbf{$\sim$200 gerações}.
+          \item Redução de \textbf{11,5\%} no raio em relação ao padrão DescrEVE (1300~m).
+          \item Baixa variância intergeracional confirma robustez do AG.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+% FRAME 13: RESULTADOS — IMPACTO GEOESPACIAL E TABELA COMPARATIVA
+% =====================================================================
+\begin{frame}{Resultados: Impacto Geoespacial (1300~m vs. 1150,7~m)}
+  \begin{columns}[c, onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      \centering
+      \includegraphics[width=\linewidth, height=0.76\textheight, keepaspectratio]{../artigo/cicatriz_evento_otimizada.png}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \scriptsize
+      \begin{table}
+        \centering
+        \renewcommand{\arraystretch}{1.22}
+        \setlength{\tabcolsep}{3.5pt}
+        \begin{tabular}{lccc}
+          \toprule
+          \textbf{Métrica (Treino)} & \textbf{1300~m} & \textbf{1150,7~m} & \textbf{Var.} \\
+          \midrule
+          Eventos & 23 & 28 & $+5$ \\
+          Área total (km²) & 2281,98 & 2121,77 & $-7{,}02\%$ \\
+          \textbf{Superest. / FP (km²)} & \textbf{1489,73} & \textbf{1357,03} & \textcolor{FireOrangeDark}{\textbf{$-$8,91\%}} \\
+          Recall (\%) & 67,42 & 65,07 & $-2{,}35$ p.p. \\
+          \textbf{Precisão (\%)} & \textbf{34,72} & \textbf{36,04} & \textcolor{INPEBlue}{\textbf{$+$1,32 p.p.}} \\
+          \bottomrule
+        \end{tabular}
+      \end{table}
+
+      \vspace{0.12cm}
+      \begin{alertblock}{Ganho Líquido}
+        \footnotesize Eliminação de \textbf{132,70~km²} de falsos positivos nas bordas (\textbf{$-8{,}91\%$}), preservando cobertura sólida das cicatrizes reais (\textbf{76,28\%} na validação).
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+% FRAME 14: CONCLUSÕES E TRABALHOS FUTUROS
+% =====================================================================
+\begin{frame}{Conclusões e Trabalhos Futuros}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \begin{block}{Principais Conclusões}
+        \small
+        \begin{itemize}
+          \item O AG parametrizou de forma \textbf{automatizada} o raio do \textit{buffer} GOES-16 no DescrEVE, reduzindo dependência empírica.
+          \item \textbf{Alta repetibilidade:} 10 rodadas convergiram para $1154{,}24 \pm 5{,}05$~m (ótimo \textbf{1150,7~m}) e contagem idêntica de eventos.
+          \item \textbf{Ganho espacial:} $-8{,}91\%$ de superestimação ($132{,}70$~km²) e $+1{,}32$~p.p. de precisão, com perda mínima de \textit{recall} ($-2{,}35$~p.p.).
+          \item Boa generalização espacial entre regiões distintas do Pantanal.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{alertblock}{Trabalhos Futuros}
+        \small
+        \begin{itemize}
+          \item Expandir para \textbf{outros biomas} e períodos mais amplos.
+          \item Otimização conjunta da \textbf{janela temporal} ($\Delta t$) e da \textbf{geometria do \textit{buffer}} (circular vs. quadrado).
+          \item Incorporar novas restrições operacionais na função objetivo e avaliar outros sensores, a exemplo, VIIRS, MODIS.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+% FRAME 15: ENCERRAMENTO
+% =====================================================================
+{\setbeamertemplate{footline}{}
+\begin{frame}[standout]{}
+  \centering
+  {\Huge\bfseries Obrigado!}
+
+  \vspace{0.3cm}
+  {\normalsize Perguntas?}
+
+  \vspace{0.5cm}
+  \begin{tikzpicture}
+    \draw[FireOrange, line width=2pt] (0,0) -- (6,0);
+  \end{tikzpicture}
+
+  \vspace{0.35cm}
+  {\small \textbf{William M. S. S. Silva}}\\
+  {\footnotesize PPGCAP — Instituto Nacional de Pesquisas Espaciais (INPE)}\\
+  {\footnotesize \texttt{william.silva@inpe.br}}
+
+  \vspace{0.4cm}
+  \begin{tikzpicture}
+    \node[fill=white, rounded corners=5pt, inner sep=6pt] {%
+      \includegraphics[height=1.0cm]{LogoINPEQmdMed.png}%
+    };
+  \end{tikzpicture}
+\end{frame}}
+
+\end{document}
